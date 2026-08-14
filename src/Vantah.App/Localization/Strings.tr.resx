@@ -277,6 +277,9 @@
   <data name="About_CliVersion" xml:space="preserve">
     <value>adguardvpn-cli:</value>
   </data>
+  <data name="About_DisplayServer" xml:space="preserve">
+    <value>Görüntü sunucusu:</value>
+  </data>
   <data name="About_LegalNotice" xml:space="preserve">
     <value>Vantah, adguardvpn-cli aracı için bağımsız bir grafik istemcidir. Proje AdGuard ile bağlantılı değildir; AdGuard tarafından onaylanmaz ve desteklenmez. "AdGuard" ve "AdGuard VPN", ilgili hak sahiplerinin ticari markalarıdır ve yalnızca uyumluluğu belirtmek amacıyla anılmaktadır.</value>
   </data>

@@ -9,6 +9,7 @@ using Avalonia.Input.Platform;
 using Avalonia.Markup.Xaml;
 using Avalonia.Threading;
 using Vantah.App.Localization;
+using Vantah.App.Platform;
 using Vantah.App.Notifications;
 using Vantah.App.Services;
 using Vantah.App.Tray;
@@ -198,6 +199,8 @@ public partial class App : Application
 
             var window = new MainWindow { DataContext = mainVm };
             mainWindowRef = window;
+            // Бэкенд узнаём по открытому окну: до этого платформенного хэндла ещё нет.
+            window.Opened += (_, _) => about.DisplayServer = WindowingBackendProbe.Describe(window);
             // Окно открывает сам лайфтайм — то, что лежит в MainWindow. Со стартом в трей
             // показывать нечего, поэтому при --minimized не назначаем его вовсе.
             if (!_options.Minimized) desktop.MainWindow = window;

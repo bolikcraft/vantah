@@ -1,5 +1,6 @@
 using Avalonia;
 using System;
+using Vantah.App.Platform;
 using Vantah.App.ViewModels;
 using Vantah.Core.Config;
 using Vantah.Core.Startup;
@@ -55,7 +56,7 @@ sealed class Program
 
     private static AppBuilder BuildAvaloniaApp(StartupOptions options, SingleInstance? instance, bool unguarded)
         => AppBuilder.Configure(() => new App(options, instance, unguarded))
-            .UsePlatformDetect()
+            .UseWindowingBackend(BackendPreference.Read(Environment.GetEnvironmentVariable))
 #if DEBUG
             .WithDeveloperTools()
 #endif

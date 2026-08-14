@@ -25,6 +25,13 @@ public partial class AboutViewModel : ObservableObject, IReloadableSection
 
     [ObservableProperty] private string _cliVersion = Localizer.Instance[LocKeys.Common_Loading];
 
+    /// <summary>
+    /// Оконный бэкенд (Wayland / X11). Заполняется из App после открытия окна: раньше его
+    /// не определить. Нужен в отчётах об ошибках — под XWayland и нативным Wayland
+    /// приложение ведёт себя по-разному, а внешне это неотличимо.
+    /// </summary>
+    [ObservableProperty] private string _displayServer = Localizer.Instance[LocKeys.Common_Loading];
+
     // Релиз новее текущей версии; null — обновления нет и ссылку не показываем.
     private AppUpdateInfo? _update;
 

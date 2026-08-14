@@ -277,6 +277,9 @@
   <data name="About_CliVersion" xml:space="preserve">
     <value>adguardvpn-cli:</value>
   </data>
+  <data name="About_DisplayServer" xml:space="preserve">
+    <value>Server tampilan:</value>
+  </data>
   <data name="About_LegalNotice" xml:space="preserve">
     <value>Vantah adalah klien grafis independen untuk utilitas adguardvpn-cli. Proyek ini tidak berafiliasi, tidak didukung, dan tidak disponsori oleh AdGuard. "AdGuard" dan "AdGuard VPN" adalah merek dagang milik pemegang haknya masing-masing dan disebut semata-mata untuk menunjukkan kompatibilitas.</value>
   </data>
