@@ -93,8 +93,14 @@ green in dark theme, blue in light theme.
 ## Desktop environments
 
 Vantah uses the X11 backend of Avalonia. In a Wayland session it runs through
-XWayland. Native Wayland support waits for an Avalonia release that sets the
-Wayland `app_id`; until that release Vantah stays on X11.
+XWayland.
+
+To try the native Wayland backend, set `VANTAH_BACKEND=wayland` before the start:
+`VANTAH_BACKEND=wayland vantah`. `VANTAH_BACKEND=x11` is the default. When the
+compositor does not answer, the native backend falls back to X11. The About page
+shows the backend in use. This switch is an environment variable and not a config
+key on purpose: a backend that does not start leaves you without a window to
+change the value back.
 
 The window works on any desktop that runs X11 applications — GNOME, KDE Plasma,
 Xfce, Cinnamon, MATE, Budgie, LXQt.
@@ -194,8 +200,8 @@ commands.
   and each change of the connection state. This log is off by default — you switch
   it on in Settings. You can also export the `adguardvpn-cli` logs to a folder.
 - **Convenience.** UI language switching, update checks for Vantah itself and
-  for `adguardvpn-cli`, an About page with the Vantah and CLI versions, and
-  viewing/terminating CLI processes.
+  for `adguardvpn-cli`, an About page with the Vantah and CLI versions and the
+  windowing backend in use, and viewing/terminating CLI processes.
 
 ## Interface languages
 
