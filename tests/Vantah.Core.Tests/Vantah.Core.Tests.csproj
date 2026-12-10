@@ -41,5 +41,4 @@
     </ItemGroup>
     <Copy SourceFiles="@(DeadHolderFiles)" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
   </Target>
-
 </Project>

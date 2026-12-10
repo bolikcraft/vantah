@@ -32,7 +32,7 @@ public enum SignalResult
     /// <summary>Владелец ответил, окно показано.</summary>
     Answered,
 
-    /// <summary>Запрос доставлен, ответа за таймаут нет.</summary>
+    /// <summary>Ответа за срок нет.</summary>
     Unanswered,
 
     /// <summary>До сокета не достучались.</summary>
@@ -63,13 +63,17 @@ public sealed class SingleInstance : IDisposable
     private const UnixFileMode PrivateDir =
         UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute;
 
-    /// <summary>Сколько ждём ответа уже запущенного экземпляра — он мог ещё не открыть сокет.</summary>
+    /// <summary>
+    /// Срок ответа владельца на запрос второго запуска: соединение, показ окна и ответ должны
+    /// уложиться в него.
+    /// </summary>
     private static readonly TimeSpan ResponseTimeout = TimeSpan.FromSeconds(5);
 
     /// <summary>Сколько ждём освобождения замка после завершения мёртвого держателя.</summary>
     private static readonly TimeSpan LockWaitTimeout = TimeSpan.FromSeconds(2);
 
-    /// <summary>Пауза между попытками достучаться до сокета.</summary>
+    /// <summary>Пауза между попытками достучаться до сокета и между попытками взять замок.
+    /// </summary>
     private static readonly TimeSpan RetryDelay = TimeSpan.FromMilliseconds(100);
 
     private readonly FileStream _lockFile;
@@ -163,7 +167,7 @@ public sealed class SingleInstance : IDisposable
             // Параллельный запуск мог уже завершить держателя — тогда GetProcessById бросает.
             Process.GetProcessById(pid).Kill();
         }
-        catch (Exception) { /* держателя уже нет — замок свободен */ }
+        catch (Exception) { /* завершить не вышло; ниже ждём замок всё равно */ }
 
         var deadline = DateTime.UtcNow + LockWaitTimeout;
         while (true)
@@ -224,7 +228,9 @@ public sealed class SingleInstance : IDisposable
     /// работу с UI вызывающий обязан сам перевести на UI-поток.
     /// </summary>
     /// <param name="onActivate">Возвращает задачу показа окна.</param>
-    /// <param name="responseTimeout">Сколько держать соединение в ожидании запроса.</param>
+    /// <param name="responseTimeout">
+    /// Срок на чтение запроса и на ожидание показа окна: соединение закрывается, когда истёк.
+    /// </param>
     public void StartListening(Func<Task> onActivate, TimeSpan? responseTimeout = null)
     {
         try
@@ -242,14 +248,16 @@ public sealed class SingleInstance : IDisposable
         }
         catch
         {
-            // Без сокета остаётся сам замок: второй запуск просто тихо выйдет, не показав окно.
+            // Замок остаётся у нас, но ответить по сокету нельзя: второй запуск не покажет окно
+            // и пойдёт без защиты от дубля.
         }
     }
 
     /// <summary>
     /// Просит уже запущенный экземпляр показать окно. <see cref="SignalResult.NotDelivered"/> —
-    /// достучаться не удалось (процесс умирает, сокета нет); <see cref="SignalResult.Unanswered"/>
-    /// — запрос доставлен, но ответа за таймаут нет. В обоих случаях остаётся только выйти.
+    /// достучаться не удалось (сокета нет, очередь соединений полна); <see
+    /// cref="SignalResult.Unanswered"/> — ответа за срок нет. Что делать дальше, решает
+    /// <see cref="Acquire"/>.
     /// </summary>
     public static SignalResult TrySignal(string directory, TimeSpan? timeout = null)
     {
