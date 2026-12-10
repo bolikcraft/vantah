@@ -420,4 +420,14 @@ public class SingleInstanceTests
         Assert.All(results, result => Assert.Equal(SignalResult.Answered, result));
         Assert.Equal(10, count);
     }
+    [Fact]
+    public void The_dead_holder_helper_holds_the_lock_with_a_dead_main_thread()
+    {
+        var dir = TempDir();
+        using var holder = new DeadHolderProcess(Path.Combine(dir, "instance.lock"));
+
+        Assert.Equal("Z", DeadHolderProcess.MainThreadState(holder.Pid));
+        Assert.Null(SingleInstance.TryAcquire(dir));
+    }
+
 }
