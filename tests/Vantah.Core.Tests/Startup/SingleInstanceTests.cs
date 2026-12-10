@@ -420,6 +420,7 @@ public class SingleInstanceTests
         Assert.All(results, result => Assert.Equal(SignalResult.Answered, result));
         Assert.Equal(10, count);
     }
+
     [Fact]
     public void The_dead_holder_helper_holds_the_lock_with_a_dead_main_thread()
     {
@@ -430,4 +431,101 @@ public class SingleInstanceTests
         Assert.Null(SingleInstance.TryAcquire(dir));
     }
 
+    [Fact]
+    public void Acquire_kills_the_holder_with_a_dead_main_thread_and_takes_the_lock()
+    {
+        var dir = TempDir();
+        using var holder = new DeadHolderProcess(Path.Combine(dir, "instance.lock"));
+
+        var clock = Stopwatch.StartNew();
+        var role = SingleInstance.Acquire(dir, out var instance, TimeSpan.FromSeconds(10));
+        using (instance)
+        {
+            Assert.Equal(InstanceRole.Owner, role);
+            Assert.Equal(holder.Pid, instance!.ReplacedPid);
+            Assert.True(clock.Elapsed < Long,
+                $"Acquire шёл {clock.Elapsed}: мёртвого держателя завершают до ожидания ответа");
+            Assert.True(holder.WaitForExit(Long), "двойник не завершился");
+        }
+    }
+
+    [Fact]
+    public void Acquire_takes_over_a_holder_that_died_while_the_answer_was_pending()
+    {
+        var dir = TempDir();
+        // Без using: владелец освобождается посреди теста, а второй Dispose бросит исключение.
+        var livingOwner = SingleInstance.TryAcquire(dir)!;
+        InstanceRole role = InstanceRole.Owner;
+        SingleInstance? instance = null;
+        // Двойник должен занять замок до конца срока, поэтому срок больше двух секунд.
+        var wait = TimeSpan.FromSeconds(3);
+        var attempt = new Thread(() => role = SingleInstance.Acquire(dir, out instance, wait))
+        { IsBackground = true };
+        attempt.Start();
+        Thread.Sleep(300);
+        // Владелец умер, а его место занял экземпляр без UI-потока.
+        livingOwner.Dispose();
+        using var holder = new DeadHolderProcess(Path.Combine(dir, "instance.lock"));
+
+        Assert.True(attempt.Join(TimeSpan.FromSeconds(10)), "Acquire не вернулся");
+        using (instance)
+        {
+            Assert.Equal(InstanceRole.Owner, role);
+            Assert.Equal(holder.Pid, instance!.ReplacedPid);
+        }
+    }
+
+    /// <summary>
+    /// Серия щелчков даёт несколько запусков сразу. Они завершают одного держателя, а замок берёт
+    /// один из них. Остальные выходят по ответу нового владельца.
+    /// </summary>
+    [Fact]
+    public void Two_launches_on_a_dead_holder_leave_one_owner_and_one_duplicate()
+    {
+        var dir = TempDir();
+        using var holder = new DeadHolderProcess(Path.Combine(dir, "instance.lock"));
+        var roles = new InstanceRole[2];
+        var instances = new SingleInstance?[2];
+        var launches = Enumerable.Range(0, 2).Select(i => new Thread(() =>
+        {
+            roles[i] = SingleInstance.Acquire(dir, out instances[i], Long);
+            // Победитель открывает слушателя сразу: так делает приложение после взятия замка.
+            instances[i]?.StartListening(() => Task.CompletedTask);
+        }) { IsBackground = true }).ToArray();
+        try
+        {
+            foreach (var launch in launches) launch.Start();
+            foreach (var launch in launches)
+                Assert.True(launch.Join(TimeSpan.FromSeconds(15)), "запуск не вернулся");
+
+            Assert.Single(roles, role => role == InstanceRole.Owner);
+            Assert.Single(roles, role => role == InstanceRole.Duplicate);
+            Assert.Equal(holder.Pid,
+                instances.Single(instance => instance is not null)!.ReplacedPid);
+        }
+        finally
+        {
+            foreach (var instance in instances) instance?.Dispose();
+        }
+    }
+
+    [Theory]
+    [InlineData("не число")]
+    [InlineData("")]
+    [InlineData("2147483646")]
+    public void Acquire_survives_a_broken_pid_in_the_lock_file(string content)
+    {
+        var dir = TempDir();
+        Directory.CreateDirectory(dir);
+        // Замок держит сам тест: записать в файл чужого замка из .NET нельзя.
+        using var lockFile = new FileStream(Path.Combine(dir, "instance.lock"),
+            FileMode.Create, FileAccess.ReadWrite, FileShare.None);
+        lockFile.Write(Encoding.UTF8.GetBytes(content));
+        lockFile.Flush();
+
+        var role = SingleInstance.Acquire(dir, out var second, Short);
+
+        Assert.Equal(InstanceRole.Unguarded, role);
+        Assert.Null(second);
+    }
 }

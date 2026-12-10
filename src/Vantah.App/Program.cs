@@ -40,6 +40,11 @@ sealed class Program
                 $"vantah: cannot lock {VantahPaths.RuntimeDir} and no running instance answers; " +
                 "starting without the single-instance guard");
 
+        // Держатель замка потерял UI-поток, этот запуск завершил его и взял замок.
+        if (instance?.ReplacedPid is { } replaced)
+            Console.Error.WriteLine(
+                $"vantah: instance {replaced} had a dead UI thread; killed it and took the lock");
+
         using (instance)
             BuildAvaloniaApp(options, instance, unguarded).StartWithClassicDesktopLifetime(args);
         return 0;

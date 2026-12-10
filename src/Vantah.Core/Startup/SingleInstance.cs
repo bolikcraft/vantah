@@ -1,6 +1,7 @@
 // Vantah — только Linux, поэтому Unix-права доступны всегда (CA1416 предупреждает про Windows).
 #pragma warning disable CA1416
 
+using System.Diagnostics;
 using System.Net.Sockets;
 using System.Text;
 
@@ -65,6 +66,9 @@ public sealed class SingleInstance : IDisposable
     /// <summary>Сколько ждём ответа уже запущенного экземпляра — он мог ещё не открыть сокет.</summary>
     private static readonly TimeSpan ResponseTimeout = TimeSpan.FromSeconds(5);
 
+    /// <summary>Сколько ждём освобождения замка после завершения мёртвого держателя.</summary>
+    private static readonly TimeSpan LockWaitTimeout = TimeSpan.FromSeconds(2);
+
     /// <summary>Пауза между попытками достучаться до сокета.</summary>
     private static readonly TimeSpan RetryDelay = TimeSpan.FromMilliseconds(100);
 
@@ -84,22 +88,77 @@ public sealed class SingleInstance : IDisposable
     }
 
     /// <summary>
-    /// Разбирается, кто мы: владелец замка, лишний запуск или процесс без защиты. Последнее —
-    /// когда замок взять не вышло, а достучаться не до кого: каталог недоступен на запись, кривые
-    /// права, кончилось место. Молча выйти в этом случае нельзя — пользователь щёлкнул по значку
-    /// и не получил ровно ничего; видимое окно без защиты от дубля лучше тишины.
+    /// Разбирается, кто мы: владелец замка, лишний запуск или процесс без защиты.
+    /// <list type="bullet">
+    /// <item><see cref="InstanceRole.Owner"/> — замок свободен либо его отдал мёртвый держатель
+    /// (тогда заполнен <see cref="ReplacedPid"/>).</item>
+    /// <item><see cref="InstanceRole.Duplicate"/> — живой владелец показал окно, этому процессу
+    /// пора выйти.</item>
+    /// <item><see cref="InstanceRole.Unresponsive"/> — владелец за таймаут не ответил, этому
+    /// процессу пора выйти.</item>
+    /// <item><see cref="InstanceRole.Unguarded"/> — замок взять не вышло, а достучаться не до
+    /// кого: каталог недоступен на запись, кривые права, кончилось место. Молча выйти в этом
+    /// случае нельзя — пользователь щёлкнул по значку и не получил ровно ничего; видимое окно
+    /// без защиты от дубля лучше тишины.</item>
+    /// </list>
     /// </summary>
     /// <param name="instance">Замок — только у <see cref="InstanceRole.Owner"/>, иначе null.</param>
     public static InstanceRole Acquire(string directory, out SingleInstance? instance, TimeSpan? signalTimeout = null)
     {
         instance = TryAcquire(directory);
         if (instance is not null) return InstanceRole.Owner;
-        return TrySignal(directory, signalTimeout) switch
+
+        var lockPath = Path.Combine(directory, LockFileName);
+        // Держатель с мёртвым главным потоком окно не покажет: завершаем сразу, не ждём таймаут.
+        var deadChecked = false;
+        if (DeadHolder.Find(lockPath) is { } dead)
         {
-            SignalResult.Answered => InstanceRole.Duplicate,
-            SignalResult.Unanswered => InstanceRole.Unresponsive,
-            _ => InstanceRole.Unguarded,
-        };
+            deadChecked = true;   // завершение бывает один раз за запуск
+            instance = TakeOver(directory, dead);
+            if (instance is not null) return InstanceRole.Owner;
+        }
+
+        var signal = TrySignal(directory, signalTimeout);
+        if (signal == SignalResult.Answered) return InstanceRole.Duplicate;
+
+        // Владелец мог потерять главный поток, пока мы ждали ответа.
+        if (!deadChecked && DeadHolder.Find(lockPath) is { } diedLater)
+        {
+            instance = TakeOver(directory, diedLater);
+            if (instance is not null) return InstanceRole.Owner;
+        }
+
+        return signal == SignalResult.NotDelivered ? InstanceRole.Unguarded : InstanceRole.Unresponsive;
+    }
+
+    /// <summary>
+    /// Завершает мёртвого держателя и ждёт его замок. null — замок за срок не достался: его взял
+    /// параллельный запуск.
+    /// </summary>
+    private static SingleInstance? TakeOver(string directory, int pid)
+    {
+        try
+        {
+            // Параллельный запуск мог уже завершить держателя — тогда GetProcessById бросает.
+            Process.GetProcessById(pid).Kill();
+        }
+        catch (Exception)
+        {
+            return null;
+        }
+
+        var deadline = DateTime.UtcNow + LockWaitTimeout;
+        while (true)
+        {
+            var instance = TryAcquire(directory);
+            if (instance is not null)
+            {
+                instance.ReplacedPid = pid;
+                return instance;
+            }
+            if (DateTime.UtcNow >= deadline) return null;
+            Thread.Sleep(RetryDelay);
+        }
     }
 
     /// <summary>
