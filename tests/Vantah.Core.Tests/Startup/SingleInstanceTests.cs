@@ -1,6 +1,9 @@
 // Vantah — только Linux, поэтому Unix-права доступны всегда (CA1416 предупреждает про Windows).
 #pragma warning disable CA1416
 
+using System.Diagnostics;
+using System.Net.Sockets;
+using System.Text;
 using Vantah.Core.Startup;
 using Xunit;
 
@@ -15,6 +18,28 @@ public class SingleInstanceTests
         Path.Combine("/tmp", "vantah-si", Guid.NewGuid().ToString("N")[..8]);
 
     private static readonly TimeSpan Short = TimeSpan.FromMilliseconds(300);
+
+    private static readonly TimeSpan Long = TimeSpan.FromSeconds(5);
+
+    /// <summary>
+    /// Задача, которая не выполняется никогда: так выглядит показ окна на остановленном UI-потоке.
+    /// </summary>
+    private static Task Never() => new TaskCompletionSource().Task;
+
+    private static Socket Connect(string dir)
+    {
+        var socket = new Socket(AddressFamily.Unix, SocketType.Stream, ProtocolType.Unspecified);
+        socket.Connect(new UnixDomainSocketEndPoint(Path.Combine(dir, "instance.sock")));
+        return socket;
+    }
+
+    /// <summary>
+    /// Принимает продолжения и не выполняет их: очередь потока никто не разбирает.
+    /// </summary>
+    private sealed class UnpumpedContext : SynchronizationContext
+    {
+        public override void Post(SendOrPostCallback d, object? state) { }
+    }
 
     [Fact]
     public void First_instance_takes_the_lock_and_the_second_does_not()
@@ -62,9 +87,9 @@ public class SingleInstanceTests
         Assert.NotNull(instance);
 
         var activated = new ManualResetEventSlim();
-        instance!.StartListening(activated.Set);
+        instance!.StartListening(() => { activated.Set(); return Task.CompletedTask; });
 
-        Assert.True(SingleInstance.TrySignal(dir, Short));
+        Assert.Equal(SignalResult.Answered, SingleInstance.TrySignal(dir, Short));
         Assert.True(activated.Wait(TimeSpan.FromSeconds(5)));
     }
 
@@ -74,9 +99,9 @@ public class SingleInstanceTests
         var dir = TempDir();
         using var instance = SingleInstance.TryAcquire(dir);
         var activated = new ManualResetEventSlim();
-        instance!.StartListening(activated.Set);
+        instance!.StartListening(() => { activated.Set(); return Task.CompletedTask; });
 
-        Assert.True(SingleInstance.TrySignal(dir, Short));
+        Assert.Equal(SignalResult.Answered, SingleInstance.TrySignal(dir, Short));
 
         Assert.True(activated.Wait(TimeSpan.FromSeconds(5)));
     }
@@ -88,10 +113,10 @@ public class SingleInstanceTests
         using var instance = SingleInstance.TryAcquire(dir);
         var count = 0;
         var second = new ManualResetEventSlim();
-        instance!.StartListening(() => { if (Interlocked.Increment(ref count) == 2) second.Set(); });
+        instance!.StartListening(() => { if (Interlocked.Increment(ref count) == 2) second.Set(); return Task.CompletedTask; });
 
-        Assert.True(SingleInstance.TrySignal(dir, Short));
-        Assert.True(SingleInstance.TrySignal(dir, Short));
+        Assert.Equal(SignalResult.Answered, SingleInstance.TrySignal(dir, Short));
+        Assert.Equal(SignalResult.Answered, SingleInstance.TrySignal(dir, Short));
 
         Assert.True(second.Wait(TimeSpan.FromSeconds(5)));
     }
@@ -99,7 +124,7 @@ public class SingleInstanceTests
     [Fact]
     public void A_signal_without_a_listener_fails_instead_of_hanging()
     {
-        Assert.False(SingleInstance.TrySignal(TempDir(), Short));
+        Assert.Equal(SignalResult.NotDelivered, SingleInstance.TrySignal(TempDir(), Short));
     }
 
     [Fact]
@@ -116,7 +141,7 @@ public class SingleInstanceTests
         var dir = TempDir();
         using var first = SingleInstance.TryAcquire(dir);
         var activated = new ManualResetEventSlim();
-        first!.StartListening(activated.Set);
+        first!.StartListening(() => { activated.Set(); return Task.CompletedTask; });
 
         var role = SingleInstance.Acquire(dir, out var second, Short);
 
@@ -161,7 +186,7 @@ public class SingleInstanceTests
     {
         var dir = TempDir();
         var instance = SingleInstance.TryAcquire(dir);
-        instance!.StartListening(() => { });
+        instance!.StartListening(() => Task.CompletedTask);
         var socket = Path.Combine(dir, "instance.sock");
         Assert.True(File.Exists(socket));
 
@@ -169,4 +194,5 @@ public class SingleInstanceTests
 
         Assert.False(File.Exists(socket));
     }
+
 }

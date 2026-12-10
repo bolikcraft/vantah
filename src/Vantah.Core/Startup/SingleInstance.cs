@@ -17,6 +17,25 @@ public enum InstanceRole
 
     /// <summary>Замок недоступен, и ответить по сокету некому — работаем без защиты от дубля.</summary>
     Unguarded,
+
+    /// <summary>
+    /// Владелец замка жив, но за таймаут не ответил: его UI-поток занят, окно покажет он,
+    /// этому процессу пора выйти.
+    /// </summary>
+    Unresponsive,
+}
+
+/// <summary>Чем закончился запрос вторым запуском уже запущенного владельца.</summary>
+public enum SignalResult
+{
+    /// <summary>Владелец ответил, окно показано.</summary>
+    Answered,
+
+    /// <summary>Запрос доставлен, ответа за таймаут нет.</summary>
+    Unanswered,
+
+    /// <summary>До сокета не достучались.</summary>
+    NotDelivered,
 }
 
 /// <summary>
@@ -41,7 +60,7 @@ public sealed class SingleInstance : IDisposable
         UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute;
 
     /// <summary>Сколько ждём ответа уже запущенного экземпляра — он мог ещё не открыть сокет.</summary>
-    private static readonly TimeSpan SignalTimeout = TimeSpan.FromSeconds(2);
+    private static readonly TimeSpan ResponseTimeout = TimeSpan.FromSeconds(5);
 
     /// <summary>Пауза между попытками достучаться до сокета.</summary>
     private static readonly TimeSpan RetryDelay = TimeSpan.FromMilliseconds(100);
@@ -51,6 +70,9 @@ public sealed class SingleInstance : IDisposable
     private readonly CancellationTokenSource _cts = new();
 
     private Socket? _listener;
+
+    /// <summary>PID экземпляра, которого этот процесс завершил и чей замок занял.</summary>
+    public int? ReplacedPid { get; private set; }
 
     private SingleInstance(FileStream lockFile, string socketPath)
     {
@@ -69,7 +91,9 @@ public sealed class SingleInstance : IDisposable
     {
         instance = TryAcquire(directory);
         if (instance is not null) return InstanceRole.Owner;
-        return TrySignal(directory, signalTimeout) ? InstanceRole.Duplicate : InstanceRole.Unguarded;
+        return TrySignal(directory, signalTimeout) == SignalResult.NotDelivered
+            ? InstanceRole.Unguarded
+            : InstanceRole.Duplicate;
     }
 
     /// <summary>
@@ -116,7 +140,9 @@ public sealed class SingleInstance : IDisposable
     /// Открывает сокет и ждёт на нём просьбы показать окно. Колбэк зовётся с потока пула —
     /// работу с UI вызывающий обязан сам перевести на UI-поток.
     /// </summary>
-    public void StartListening(Action onActivate)
+    /// <param name="onActivate">Возвращает задачу показа окна.</param>
+    /// <param name="responseTimeout">Сколько держать соединение в ожидании запроса.</param>
+    public void StartListening(Func<Task> onActivate, TimeSpan? responseTimeout = null)
     {
         try
         {
@@ -129,7 +155,7 @@ public sealed class SingleInstance : IDisposable
             listener.Listen(4);
             try { File.SetUnixFileMode(_socketPath, PrivateFile); } catch { /* не критично */ }
             _listener = listener;
-            _ = AcceptLoopAsync(listener, onActivate);
+            _ = AcceptLoopAsync(listener, onActivate, responseTimeout ?? ResponseTimeout);
         }
         catch
         {
@@ -138,16 +164,17 @@ public sealed class SingleInstance : IDisposable
     }
 
     /// <summary>
-    /// Просит уже запущенный экземпляр показать окно. false — достучаться не удалось (процесс
-    /// умирает, сокета нет); вызывающему всё равно остаётся только выйти.
+    /// Просит уже запущенный экземпляр показать окно. <see cref="SignalResult.NotDelivered"/> —
+    /// достучаться не удалось (процесс умирает, сокета нет); вызывающему всё равно остаётся
+    /// только выйти.
     /// </summary>
-    public static bool TrySignal(string directory, TimeSpan? timeout = null)
+    public static SignalResult TrySignal(string directory, TimeSpan? timeout = null)
     {
         var path = Path.Combine(directory, SocketFileName);
         var endpoint = new UnixDomainSocketEndPoint(path);
         // Повторяем до таймаута: замок берётся раньше, чем открывается сокет, и второй запуск
         // может прийти ровно в этот зазор.
-        var deadline = DateTime.UtcNow + (timeout ?? SignalTimeout);
+        var deadline = DateTime.UtcNow + (timeout ?? ResponseTimeout);
         while (true)
         {
             try
@@ -155,17 +182,17 @@ public sealed class SingleInstance : IDisposable
                 using var socket = new Socket(AddressFamily.Unix, SocketType.Stream, ProtocolType.Unspecified);
                 socket.Connect(endpoint);
                 socket.Send(Encoding.UTF8.GetBytes(ActivateMessage));
-                return true;
+                return SignalResult.Answered;
             }
             catch
             {
-                if (DateTime.UtcNow >= deadline) return false;
+                if (DateTime.UtcNow >= deadline) return SignalResult.NotDelivered;
                 Thread.Sleep(RetryDelay);
             }
         }
     }
 
-    private async Task AcceptLoopAsync(Socket listener, Action onActivate)
+    private async Task AcceptLoopAsync(Socket listener, Func<Task> onActivate, TimeSpan responseTimeout)
     {
         var buffer = new byte[ActivateMessage.Length];
         while (!_cts.IsCancellationRequested)
@@ -180,9 +207,9 @@ public sealed class SingleInstance : IDisposable
                 {
                     // Свой таймаут на чтение: молчащий клиент не должен занимать очередь навсегда.
                     using var read = CancellationTokenSource.CreateLinkedTokenSource(_cts.Token);
-                    read.CancelAfter(SignalTimeout);
+                    read.CancelAfter(responseTimeout);
                     var count = await client.ReceiveAsync(buffer, SocketFlags.None, read.Token);
-                    if (Encoding.UTF8.GetString(buffer, 0, count) == ActivateMessage) onActivate();
+                    if (Encoding.UTF8.GetString(buffer, 0, count) == ActivateMessage) _ = onActivate();
                 }
                 catch
                 {

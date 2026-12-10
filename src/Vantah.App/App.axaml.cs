@@ -202,7 +202,10 @@ public partial class App : Application
             // Второй запуск просит показать окно по сокету. Колбэк приходит с потока пула,
             // а трогать окно можно только с UI-потока.
             _instance?.StartListening(() =>
-                _ = UiThread.RunAsync(() => { window.Show(); window.Activate(); }));
+            {
+                _ = UiThread.RunAsync(() => { window.Show(); window.Activate(); });
+                return Task.CompletedTask;
+            });
             // Ссылку авторизации открываем системным браузером через Launcher окна.
             // Открываем только http/https: страховка на случай изменения парсера ссылки.
             // TryCreate вместо new Uri — кривая ссылка не должна ронять команду баннера
