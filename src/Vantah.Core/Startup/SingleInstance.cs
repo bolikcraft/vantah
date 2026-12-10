@@ -128,7 +128,19 @@ public sealed class SingleInstance : IDisposable
             if (instance is not null) return InstanceRole.Owner;
         }
 
-        return signal == SignalResult.NotDelivered ? InstanceRole.Unguarded : InstanceRole.Unresponsive;
+        if (signal == SignalResult.NotDelivered)
+        {
+            // За время ожидания замок мог перейти к другому запуску: он ещё не открывал сокет,
+            // когда мы стучались.
+            signal = TrySignal(directory, LockWaitTimeout);
+        }
+
+        return signal switch
+        {
+            SignalResult.Answered => InstanceRole.Duplicate,
+            SignalResult.Unanswered => InstanceRole.Unresponsive,
+            _ => InstanceRole.Unguarded,
+        };
     }
 
     /// <summary>
@@ -142,10 +154,7 @@ public sealed class SingleInstance : IDisposable
             // Параллельный запуск мог уже завершить держателя — тогда GetProcessById бросает.
             Process.GetProcessById(pid).Kill();
         }
-        catch (Exception)
-        {
-            return null;
-        }
+        catch (Exception) { /* держателя уже нет — замок свободен */ }
 
         var deadline = DateTime.UtcNow + LockWaitTimeout;
         while (true)

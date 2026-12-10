@@ -476,6 +476,41 @@ public class SingleInstanceTests
     }
 
     /// <summary>
+    /// Пока один запуск ждал ответа, замок перешёл к другому. Новый владелец ещё не открывал
+    /// сокет, когда первый стучался: без второго запроса выйдут два экземпляра.
+    /// </summary>
+    [Fact]
+    public void Acquire_asks_the_new_owner_when_the_lock_changed_hands_while_the_answer_was_pending()
+    {
+        var dir = TempDir();
+        var livingOwner = SingleInstance.TryAcquire(dir)!;
+        InstanceRole role = InstanceRole.Owner;
+        SingleInstance? instance = null;
+        var wait = TimeSpan.FromSeconds(3);
+        var attempt = new Thread(() => role = SingleInstance.Acquire(dir, out instance, wait))
+        { IsBackground = true };
+        var clock = Stopwatch.StartNew();
+        attempt.Start();
+        Thread.Sleep(300);
+        // Владелец умер, а его место занял экземпляр без UI-потока.
+        livingOwner.Dispose();
+        using var holder = new DeadHolderProcess(Path.Combine(dir, "instance.lock"));
+        // Другой запуск завершает его и берёт замок, но слушатель открывает не сразу.
+        Process.GetProcessById(holder.Pid).Kill();
+        Assert.True(holder.WaitForExit(Long));
+        using var newOwner = SingleInstance.TryAcquire(dir)!;
+        // Первый запрос уже вернулся без соединения: слушатель открывается после его срока.
+        var pause = wait - clock.Elapsed + TimeSpan.FromMilliseconds(700);
+        if (pause > TimeSpan.Zero) Thread.Sleep(pause);
+        newOwner.StartListening(() => Task.CompletedTask);
+
+        Assert.True(attempt.Join(TimeSpan.FromSeconds(10)), "Acquire не вернулся");
+        Assert.Equal(InstanceRole.Duplicate, role);
+        Assert.Null(instance);
+        Assert.Null(SingleInstance.TryAcquire(dir));   // замок остался у нового владельца
+    }
+
+    /// <summary>
     /// Серия щелчков даёт несколько запусков сразу. Они завершают одного держателя, а замок берёт
     /// один из них. Остальные выходят по ответу нового владельца.
     /// </summary>
