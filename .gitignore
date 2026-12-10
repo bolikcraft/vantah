@@ -1,6 +1,7 @@
 
 # Claude Code worktrees / local agent state
 .claude/
+.zcode/
 
 # .NET build artifacts
 bin/
