@@ -121,6 +121,10 @@ public sealed class SingleInstance : IDisposable
         var signal = TrySignal(directory, signalTimeout);
         if (signal == SignalResult.Answered) return InstanceRole.Duplicate;
 
+        // Владелец мог выйти, пока мы стучались: сокет закрылся или соединение оборвалось.
+        instance = TryAcquire(directory);
+        if (instance is not null) return InstanceRole.Owner;
+
         // Владелец мог потерять главный поток, пока мы ждали ответа.
         if (!deadChecked && DeadHolder.Find(lockPath) is { } diedLater)
         {
@@ -133,6 +137,11 @@ public sealed class SingleInstance : IDisposable
             // За время ожидания замок мог перейти к другому запуску: он ещё не открывал сокет,
             // когда мы стучались.
             signal = TrySignal(directory, signalTimeout ?? LockWaitTimeout);
+            if (signal == SignalResult.NotDelivered)
+            {
+                instance = TryAcquire(directory);
+                if (instance is not null) return InstanceRole.Owner;
+            }
         }
 
         return signal switch

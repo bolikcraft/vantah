@@ -511,6 +511,58 @@ public class SingleInstanceTests
     }
 
     /// <summary>
+    /// Пользователь вышел из Vantah и сразу запустил его снова. Сокет закрывается раньше, чем
+    /// освобождается замок: запуск занимает свободный замок, а не ждёт второй запрос.
+    /// </summary>
+    [Fact]
+    public void Acquire_takes_the_lock_when_the_owner_exits_while_the_signal_is_pending()
+    {
+        var dir = TempDir();
+        var livingOwner = SingleInstance.TryAcquire(dir)!;
+        InstanceRole role = InstanceRole.Owner;
+        SingleInstance? instance = null;
+        var attempt = new Thread(
+            () => role = SingleInstance.Acquire(dir, out instance, TimeSpan.FromSeconds(1)))
+        { IsBackground = true };
+        attempt.Start();
+        Thread.Sleep(300);
+        livingOwner.Dispose();   // владелец вышел: замок свободен, сокета нет
+
+        Assert.True(attempt.Join(TimeSpan.FromSeconds(10)), "Acquire не вернулся");
+        using (instance)
+        {
+            Assert.Equal(InstanceRole.Owner, role);
+            Assert.Null(instance!.ReplacedPid);   // никого не завершали
+        }
+    }
+
+    /// <summary>
+    /// Владелец получил запрос и вышел, не показав окно: соединение оборвалось без ответа.
+    /// Замок свободен — запуск занимает его, а не выходит молча.
+    /// </summary>
+    [Fact]
+    public void Acquire_takes_the_lock_when_the_owner_exits_after_receiving_the_request()
+    {
+        var dir = TempDir();
+        var livingOwner = SingleInstance.TryAcquire(dir)!;
+        livingOwner.StartListening(Never);
+        InstanceRole role = InstanceRole.Owner;
+        SingleInstance? instance = null;
+        var attempt = new Thread(() => role = SingleInstance.Acquire(dir, out instance, Long))
+        { IsBackground = true };
+        attempt.Start();
+        Thread.Sleep(300);
+        livingOwner.Dispose();   // соединение оборвалось, ответа не было
+
+        Assert.True(attempt.Join(Long), "Acquire не вернулся");
+        using (instance)
+        {
+            Assert.Equal(InstanceRole.Owner, role);
+            Assert.Null(instance!.ReplacedPid);
+        }
+    }
+
+    /// <summary>
     /// Серия щелчков даёт несколько запусков сразу. Они завершают одного держателя, а замок берёт
     /// один из них. Остальные выходят по ответу нового владельца.
     /// </summary>
