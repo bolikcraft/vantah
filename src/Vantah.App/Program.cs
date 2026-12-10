@@ -24,6 +24,14 @@ sealed class Program
         var role = SingleInstance.Acquire(VantahPaths.RuntimeDir, out var instance);
         if (role == InstanceRole.Duplicate) return 0;
 
+        // Владелец жив, но за таймаут не показал окно: его UI-поток занят. Окно покажет он сам.
+        if (role == InstanceRole.Unresponsive)
+        {
+            Console.Error.WriteLine(
+                "vantah: a running instance is alive but did not answer; exiting");
+            return 0;
+        }
+
         var unguarded = role == InstanceRole.Unguarded;
         // Замок недоступен, а живого экземпляра за ним нет. Запускаемся без защиты, но говорим
         // об этом: иначе причина не видна вообще нигде. Консольный вывод не переводим.

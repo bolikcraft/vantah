@@ -195,4 +195,119 @@ public class SingleInstanceTests
         Assert.False(File.Exists(socket));
     }
 
+    /// <summary>
+    /// Поток, вызвавший StartListening, перестаёт разбирать свою очередь продолжений — так
+    /// выглядит остановленный UI-поток. Приём от него зависеть не должен.
+    /// </summary>
+    [Fact]
+    public void The_listener_does_not_depend_on_the_callers_thread()
+    {
+        var dir = TempDir();
+        using var instance = SingleInstance.TryAcquire(dir);
+        var activated = new ManualResetEventSlim();
+        var listening = new ManualResetEventSlim();
+        var activatedOn = 0;
+        var ownerThread = new Thread(() =>
+        {
+            SynchronizationContext.SetSynchronizationContext(new UnpumpedContext());
+            instance!.StartListening(() =>
+            {
+                activatedOn = Environment.CurrentManagedThreadId;
+                activated.Set();
+                return Task.CompletedTask;
+            });
+            // Сигнал после StartListening: первый accept уже ждёт с захваченным контекстом.
+            listening.Set();
+            activated.Wait(Long);
+        }) { IsBackground = true };
+        ownerThread.Start();
+        Assert.True(listening.Wait(Long));
+
+        var signal = SingleInstance.TrySignal(dir, Long);
+
+        Assert.Equal(SignalResult.Answered, signal);
+        Assert.True(activated.Wait(Long),
+            "колбэк не вызван: продолжение приёма осталось в очереди потока-владельца");
+        Assert.NotEqual(ownerThread.ManagedThreadId, activatedOn);
+    }
+
+    [Fact]
+    public void The_answer_comes_only_after_the_window_is_shown()
+    {
+        var dir = TempDir();
+        using var instance = SingleInstance.TryAcquire(dir);
+        var shown = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        instance!.StartListening(() => shown.Task);
+
+        Assert.Equal(SignalResult.Unanswered, SingleInstance.TrySignal(dir, Short));
+        shown.SetResult();
+        Assert.Equal(SignalResult.Answered, SingleInstance.TrySignal(dir, Short));
+    }
+
+    [Fact]
+    public void The_next_connection_is_served_while_an_activation_is_pending()
+    {
+        var dir = TempDir();
+        using var instance = SingleInstance.TryAcquire(dir);
+        var count = 0;
+        var second = new ManualResetEventSlim();
+        // Срок больше времени теста: иначе последовательный цикл успел бы освободиться сам.
+        instance!.StartListening(() =>
+        {
+            if (Interlocked.Increment(ref count) == 2) second.Set();
+            return Never();
+        }, TimeSpan.FromSeconds(30));
+
+        Assert.Equal(SignalResult.Unanswered, SingleInstance.TrySignal(dir, Short));
+        Assert.Equal(SignalResult.Unanswered, SingleInstance.TrySignal(dir, Short));
+
+        Assert.True(second.Wait(Long),
+            "второе соединение не принято, пока первая задача не выполнена");
+    }
+
+    [Fact]
+    public void A_silent_client_is_disconnected_after_the_response_timeout()
+    {
+        var dir = TempDir();
+        using var instance = SingleInstance.TryAcquire(dir);
+        instance!.StartListening(Never, Short);
+        using var silent = Connect(dir);
+        // Висящее чтение уронит тест, а не повесит.
+        silent.ReceiveTimeout = (int)Long.TotalMilliseconds;
+
+        Assert.Equal(0, silent.Receive(new byte[1]));   // 0 — владелец закрыл соединение
+    }
+
+    [Fact]
+    public void A_wrong_message_does_not_show_the_window()
+    {
+        var dir = TempDir();
+        using var instance = SingleInstance.TryAcquire(dir);
+        var shown = false;
+        instance!.StartListening(() => { shown = true; return Task.CompletedTask; });
+        using var client = Connect(dir);
+        client.ReceiveTimeout = (int)Long.TotalMilliseconds;
+        client.Send(Encoding.UTF8.GetBytes("hide\n"));
+
+        Assert.Equal(0, client.Receive(new byte[8]));   // владелец закрыл соединение без ответа
+        Assert.False(shown);
+    }
+
+    /// <summary>
+    /// Владелец жив, но его UI-поток остановлен: окно он не показал. Завершать его нельзя —
+    /// главный поток жив, окно покажется, когда очередь разберётся.
+    /// </summary>
+    [Fact]
+    public void Acquire_reports_unresponsive_when_the_owner_does_not_answer()
+    {
+        var dir = TempDir();
+        using var owner = SingleInstance.TryAcquire(dir);
+        owner!.StartListening(Never);
+
+        var role = SingleInstance.Acquire(dir, out var second, Short);
+
+        Assert.Equal(InstanceRole.Unresponsive, role);
+        Assert.Null(second);
+        Assert.Null(SingleInstance.TryAcquire(dir));   // замок остался у живого владельца
+    }
 }

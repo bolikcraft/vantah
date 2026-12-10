@@ -54,6 +54,9 @@ public sealed class SingleInstance : IDisposable
     /// <summary>Сообщение второго экземпляра. Читается целиком, поэтому нужен и разделитель.</summary>
     private const string ActivateMessage = "show\n";
 
+    /// <summary>Ответ владельца: окно показано.</summary>
+    private const string AckMessage = "shown\n";
+
     private const UnixFileMode PrivateFile = UnixFileMode.UserRead | UnixFileMode.UserWrite;
 
     private const UnixFileMode PrivateDir =
@@ -91,9 +94,12 @@ public sealed class SingleInstance : IDisposable
     {
         instance = TryAcquire(directory);
         if (instance is not null) return InstanceRole.Owner;
-        return TrySignal(directory, signalTimeout) == SignalResult.NotDelivered
-            ? InstanceRole.Unguarded
-            : InstanceRole.Duplicate;
+        return TrySignal(directory, signalTimeout) switch
+        {
+            SignalResult.Answered => InstanceRole.Duplicate,
+            SignalResult.Unanswered => InstanceRole.Unresponsive,
+            _ => InstanceRole.Unguarded,
+        };
     }
 
     /// <summary>
@@ -165,8 +171,8 @@ public sealed class SingleInstance : IDisposable
 
     /// <summary>
     /// Просит уже запущенный экземпляр показать окно. <see cref="SignalResult.NotDelivered"/> —
-    /// достучаться не удалось (процесс умирает, сокета нет); вызывающему всё равно остаётся
-    /// только выйти.
+    /// достучаться не удалось (процесс умирает, сокета нет); <see cref="SignalResult.Unanswered"/>
+    /// — запрос доставлен, но ответа за таймаут нет. В обоих случаях остаётся только выйти.
     /// </summary>
     public static SignalResult TrySignal(string directory, TimeSpan? timeout = null)
     {
@@ -182,7 +188,7 @@ public sealed class SingleInstance : IDisposable
                 using var socket = new Socket(AddressFamily.Unix, SocketType.Stream, ProtocolType.Unspecified);
                 socket.Connect(endpoint);
                 socket.Send(Encoding.UTF8.GetBytes(ActivateMessage));
-                return SignalResult.Answered;
+                return WaitAnswer(socket, deadline);
             }
             catch
             {
@@ -192,29 +198,69 @@ public sealed class SingleInstance : IDisposable
         }
     }
 
+    /// <summary>Читает ответ до конца срока. Закрытое соединение, обрыв и таймаут — без ответа.</summary>
+    private static SignalResult WaitAnswer(Socket socket, DateTime deadline)
+    {
+        try
+        {
+            var buffer = new byte[AckMessage.Length];
+            var received = 0;
+            while (received < buffer.Length)
+            {
+                var left = deadline - DateTime.UtcNow;
+                if (left <= TimeSpan.Zero) return SignalResult.Unanswered;
+                socket.ReceiveTimeout = (int)Math.Ceiling(left.TotalMilliseconds);
+                var count = socket.Receive(buffer, received, buffer.Length - received, SocketFlags.None);
+                if (count == 0) break;
+                received += count;
+            }
+
+            return Encoding.UTF8.GetString(buffer, 0, received) == AckMessage
+                ? SignalResult.Answered
+                : SignalResult.Unanswered;
+        }
+        catch (SocketException)
+        {
+            return SignalResult.Unanswered;
+        }
+    }
+
     private async Task AcceptLoopAsync(Socket listener, Func<Task> onActivate, TimeSpan responseTimeout)
     {
-        var buffer = new byte[ActivateMessage.Length];
+        // Цикл только принимает: пока одна активация ждёт свой UI-поток, остальные тоже должны
+        // дойти до своего колбэка.
         while (!_cts.IsCancellationRequested)
         {
             Socket client;
-            try { client = await listener.AcceptAsync(_cts.Token); }
+            try { client = await listener.AcceptAsync(_cts.Token).ConfigureAwait(false); }
             catch { return; }   // сокет закрыт или отменён — слушать больше нечего
 
-            using (client)
+            _ = ServeAsync(client, onActivate, responseTimeout);
+        }
+    }
+
+    private async Task ServeAsync(
+        Socket client, Func<Task> onActivate, TimeSpan responseTimeout)
+    {
+        using (client)
+        {
+            try
             {
-                try
-                {
-                    // Свой таймаут на чтение: молчащий клиент не должен занимать очередь навсегда.
-                    using var read = CancellationTokenSource.CreateLinkedTokenSource(_cts.Token);
-                    read.CancelAfter(responseTimeout);
-                    var count = await client.ReceiveAsync(buffer, SocketFlags.None, read.Token);
-                    if (Encoding.UTF8.GetString(buffer, 0, count) == ActivateMessage) _ = onActivate();
-                }
-                catch
-                {
-                    // Обрыв соединения или таймаут — ждём следующего клиента.
-                }
+                // Срок один на чтение и на ожидание показа: молчащий клиент не занимает соединение
+                // навсегда, а зависшая активация не держит его.
+                using var session = CancellationTokenSource.CreateLinkedTokenSource(_cts.Token);
+                session.CancelAfter(responseTimeout);
+                var buffer = new byte[ActivateMessage.Length];
+                var count = await client.ReceiveAsync(buffer, SocketFlags.None, session.Token)
+                    .ConfigureAwait(false);
+                if (Encoding.UTF8.GetString(buffer, 0, count) != ActivateMessage) return;
+                // Ответ только после показа окна: второй запуск судит по нему, сработало ли.
+                await onActivate().WaitAsync(session.Token).ConfigureAwait(false);
+                client.Send(Encoding.UTF8.GetBytes(AckMessage));
+            }
+            catch
+            {
+                // Обрыв соединения или таймаут — ответа не будет.
             }
         }
     }
