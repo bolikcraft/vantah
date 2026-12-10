@@ -26,4 +26,19 @@
     <None Include="fixtures/**/*" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!--
+      Двойник держателя замка с мёртвым главным потоком. Тесты SingleInstance запускают его как
+      отдельный процесс, поэтому его сборка должна лежать рядом с тестами.
+    -->
+    <ProjectReference Include="..\Vantah.DeadHolder\Vantah.DeadHolder.csproj" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+  <!-- Маска в None разворачивается до сборки двойника, поэтому копирует отдельная цель. -->
+  <Target Name="CopyDeadHolder" AfterTargets="Build">
+    <ItemGroup>
+      <DeadHolderFiles Include="$(MSBuildThisFileDirectory)..\Vantah.DeadHolder\bin\$(Configuration)\net10.0\Vantah.DeadHolder*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(DeadHolderFiles)" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
+  </Target>
 </Project>

@@ -24,6 +24,14 @@ sealed class Program
         var role = SingleInstance.Acquire(VantahPaths.RuntimeDir, out var instance);
         if (role == InstanceRole.Duplicate) return 0;
 
+        // Владелец жив, но за таймаут не показал окно: его UI-поток занят. Окно покажет он сам.
+        if (role == InstanceRole.Unresponsive)
+        {
+            Console.Error.WriteLine(
+                "vantah: a running instance is alive but did not answer; exiting");
+            return 0;
+        }
+
         var unguarded = role == InstanceRole.Unguarded;
         // Замок недоступен, а живого экземпляра за ним нет. Запускаемся без защиты, но говорим
         // об этом: иначе причина не видна вообще нигде. Консольный вывод не переводим.
@@ -31,6 +39,11 @@ sealed class Program
             Console.Error.WriteLine(
                 $"vantah: cannot lock {VantahPaths.RuntimeDir} and no running instance answers; " +
                 "starting without the single-instance guard");
+
+        // Держатель замка потерял UI-поток, этот запуск завершил его и взял замок.
+        if (instance?.ReplacedPid is { } replaced)
+            Console.Error.WriteLine(
+                $"vantah: instance {replaced} had a dead UI thread; killed it and took the lock");
 
         using (instance)
             BuildAvaloniaApp(options, instance, unguarded).StartWithClassicDesktopLifetime(args);

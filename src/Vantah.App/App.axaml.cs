@@ -93,6 +93,9 @@ public partial class App : Application
             _appLog = new FileAppLog { Enabled = _loggingStore.Load() };
             _appLog.Write($"старт: Vantah {AboutViewModel.CurrentVersion}, CLI {cliOptions.Executable}");
             if (_unguarded) _appLog.Write("замок единственного экземпляра недоступен — работаем без защиты от дубля");
+            if (_instance?.ReplacedPid is { } replaced)
+                _appLog.Write($"предыдущий экземпляр (pid {replaced}) потерял UI-поток " +
+                    "и завершён принудительно");
 
             var runner = new CliRunner(cliOptions.Executable, _appLog);
             var vpn = new VpnService(runner, _appLog);
@@ -200,9 +203,10 @@ public partial class App : Application
             if (!_options.Minimized) desktop.MainWindow = window;
 
             // Второй запуск просит показать окно по сокету. Колбэк приходит с потока пула,
-            // а трогать окно можно только с UI-потока.
-            _instance?.StartListening(() =>
-                _ = UiThread.RunAsync(() => { window.Show(); window.Activate(); }));
+            // поэтому окно трогаем через UiThread. Ответ второму запуску уходит, когда задача
+            // колбэка выполнится: возвращаем задачу показа окна, иначе ответ уйдёт до показа.
+            _instance?.StartListening(
+                () => UiThread.RunAsync(() => { window.Show(); window.Activate(); }));
             // Ссылку авторизации открываем системным браузером через Launcher окна.
             // Открываем только http/https: страховка на случай изменения парсера ссылки.
             // TryCreate вместо new Uri — кривая ссылка не должна ронять команду баннера
