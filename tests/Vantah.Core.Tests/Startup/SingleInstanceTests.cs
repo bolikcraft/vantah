@@ -310,4 +310,114 @@ public class SingleInstanceTests
         Assert.Null(second);
         Assert.Null(SingleInstance.TryAcquire(dir));   // замок остался у живого владельца
     }
+
+    /// <summary>
+    /// Очередь сокета полна: так стоит экземпляр старой версии с остановленным UI-потоком.
+    /// Синхронный connect в этом случае ждёт вечно.
+    /// </summary>
+    [Fact]
+    public void Acquire_returns_within_the_timeout_when_the_socket_backlog_is_full()
+    {
+        var dir = TempDir();
+        using var holder = SingleInstance.TryAcquire(dir);
+        using var listener =
+            new Socket(AddressFamily.Unix, SocketType.Stream, ProtocolType.Unspecified);
+        listener.Bind(new UnixDomainSocketEndPoint(Path.Combine(dir, "instance.sock")));
+        listener.Listen(4);
+        var held = new List<Socket>();
+        for (var i = 0; i < 5; i++) held.Add(Connect(dir));   // больше очередь не принимает
+        try
+        {
+            InstanceRole role = InstanceRole.Owner;
+            SingleInstance? second = null;
+            var attempt = new Thread(
+                () => role = SingleInstance.Acquire(dir, out second, Short))
+            { IsBackground = true };
+            var clock = Stopwatch.StartNew();
+            attempt.Start();
+
+            Assert.True(attempt.Join(Long),
+                "Acquire не вернулся за 5 секунд: connect висит на полной очереди");
+            Assert.Equal(InstanceRole.Unguarded, role);
+            Assert.Null(second);
+            Assert.True(clock.Elapsed < TimeSpan.FromSeconds(3), $"Acquire шёл {clock.Elapsed}");
+        }
+        finally
+        {
+            foreach (var socket in held) socket.Dispose();
+        }
+    }
+
+    /// <summary>
+    /// Рядом может стоять версия постарше: она читает ровно «show\n», показывает окно и закрывает
+    /// соединение, не отвечая. Формат запроса менять нельзя.
+    /// </summary>
+    [Fact]
+    public async Task The_request_stays_show_newline_for_an_older_owner()
+    {
+        var dir = TempDir();
+        Directory.CreateDirectory(dir);
+        using var owner =
+            new Socket(AddressFamily.Unix, SocketType.Stream, ProtocolType.Unspecified);
+        owner.Bind(new UnixDomainSocketEndPoint(Path.Combine(dir, "instance.sock")));
+        owner.Listen(4);
+        var received =
+            new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var oldOwner = Task.Run(async () =>
+        {
+            using var client = await owner.AcceptAsync();
+            var buffer = new byte[5];
+            var count = await client.ReceiveAsync(buffer, SocketFlags.None);
+            received.TrySetResult(Encoding.UTF8.GetString(buffer, 0, count));
+        });
+
+        var signal = SingleInstance.TrySignal(dir, Short);
+
+        Assert.Equal("show\n", await received.Task.WaitAsync(Long));
+        Assert.Equal(SignalResult.Unanswered, signal);
+        await oldOwner;
+    }
+
+    /// <summary>
+    /// Замок берётся раньше, чем открывается сокет: второй запуск может попасть в этот зазор.
+    /// </summary>
+    [Fact]
+    public void A_signal_sent_before_the_socket_opens_is_delivered_when_it_opens()
+    {
+        var dir = TempDir();
+        using var instance = SingleInstance.TryAcquire(dir);
+        var activated = new ManualResetEventSlim();
+        var opener = new Thread(() =>
+        {
+            Thread.Sleep(300);
+            instance!.StartListening(() => { activated.Set(); return Task.CompletedTask; });
+        }) { IsBackground = true };
+        opener.Start();
+
+        Assert.Equal(SignalResult.Answered, SingleInstance.TrySignal(dir, Long));
+
+        Assert.True(activated.Wait(Long));
+        opener.Join(Long);
+    }
+
+    [Fact]
+    public async Task Concurrent_signals_are_all_answered()
+    {
+        var dir = TempDir();
+        using var instance = SingleInstance.TryAcquire(dir);
+        var count = 0;
+        instance!.StartListening(() =>
+        {
+            Interlocked.Increment(ref count);
+            return Task.CompletedTask;
+        });
+        var signals = Enumerable.Range(0, 10)
+            .Select(_ => Task.Run(() => SingleInstance.TrySignal(dir, Long)))
+            .ToArray();
+
+        var results = await Task.WhenAll(signals.Select(task => task.WaitAsync(Long)));
+
+        Assert.All(results, result => Assert.Equal(SignalResult.Answered, result));
+        Assert.Equal(10, count);
+    }
 }

@@ -183,18 +183,43 @@ public sealed class SingleInstance : IDisposable
         var deadline = DateTime.UtcNow + (timeout ?? ResponseTimeout);
         while (true)
         {
-            try
-            {
-                using var socket = new Socket(AddressFamily.Unix, SocketType.Stream, ProtocolType.Unspecified);
-                socket.Connect(endpoint);
-                socket.Send(Encoding.UTF8.GetBytes(ActivateMessage));
-                return WaitAnswer(socket, deadline);
-            }
-            catch
-            {
-                if (DateTime.UtcNow >= deadline) return SignalResult.NotDelivered;
-                Thread.Sleep(RetryDelay);
-            }
+            using var socket = TryConnect(endpoint);
+            // Соединились — повтора нет: запрос мог дойти, второй запрос показал бы окно дважды.
+            if (socket is not null) return AskToShow(socket, deadline);
+
+            if (DateTime.UtcNow >= deadline) return SignalResult.NotDelivered;
+            Thread.Sleep(RetryDelay);
+        }
+    }
+
+    /// <summary>null — соединиться не удалось: сокет закрыт или его очередь полна.</summary>
+    private static Socket? TryConnect(UnixDomainSocketEndPoint endpoint)
+    {
+        var socket = new Socket(AddressFamily.Unix, SocketType.Stream, ProtocolType.Unspecified);
+        // Синхронный Connect при полной очереди ждёт вечно, асинхронный сразу даёт ошибку.
+        try
+        {
+            socket.ConnectAsync(endpoint).GetAwaiter().GetResult();
+            return socket;
+        }
+        catch (SocketException)
+        {
+            socket.Dispose();
+            return null;
+        }
+    }
+
+    /// <summary>Отправляет запрос и ждёт ответ. Любой сбой после соединения — без ответа.</summary>
+    private static SignalResult AskToShow(Socket socket, DateTime deadline)
+    {
+        try
+        {
+            socket.Send(Encoding.UTF8.GetBytes(ActivateMessage));
+            return WaitAnswer(socket, deadline);
+        }
+        catch (SocketException)
+        {
+            return SignalResult.Unanswered;
         }
     }
 
