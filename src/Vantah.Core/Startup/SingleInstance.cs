@@ -132,7 +132,7 @@ public sealed class SingleInstance : IDisposable
         {
             // За время ожидания замок мог перейти к другому запуску: он ещё не открывал сокет,
             // когда мы стучались.
-            signal = TrySignal(directory, LockWaitTimeout);
+            signal = TrySignal(directory, signalTimeout ?? LockWaitTimeout);
         }
 
         return signal switch
