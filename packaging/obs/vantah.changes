@@ -1,4 +1,14 @@
 -------------------------------------------------------------------
+Fri Dec 11 00:00:00 UTC 2026 - bolikcraft <bolikcraft@gmail.com>
+
+- Update to 0.7.2: a new start of Vantah continues also when the first
+  instance does not respond. Vantah asks the first instance again, and
+  when its window does not respond, Vantah closes it and starts.
+- The first instance responds to a second start after it shows its
+  window.
+- Update to Avalonia 12.2.1.
+
+-------------------------------------------------------------------
 Tue Nov 10 00:00:00 UTC 2026 - bolikcraft <bolikcraft@gmail.com>
 
 - Update to 0.7.1: Vantah checks for a new version of AdGuard VPN
