@@ -97,6 +97,17 @@
   <content_rating type="oars-1.1" />
 
   <releases>
+    <release version="0.7.2" date="2026-12-11">
+      <url type="details">https://github.com/bolikcraft/vantah/releases/tag/v0.7.2</url>
+      <description>
+        <p>Fixed in this release:</p>
+        <ul>
+          <li>A new start of Vantah did not continue when the first instance did not respond. Now Vantah asks the first instance again, and when its window does not respond, Vantah closes it and starts.</li>
+          <li>The first instance now responds to a second start after it shows its window.</li>
+          <li>Update to Avalonia 12.2.1.</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.7.1" date="2026-11-10">
       <url type="details">https://github.com/bolikcraft/vantah/releases/tag/v0.7.1</url>
       <description>
