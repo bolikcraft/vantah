@@ -32,7 +32,7 @@ public static class ConfirmDialog
             WindowStartupLocation = WindowStartupLocation.CenterOwner,
             CanResize = false,
         };
-        // Avalonia гасит лишь кнопку «развернуть»; «свернуть» оставила бы модальное окно сворачиваемым.
+        // Avalonia гасит лишь «развернуть»; «свернуть» оставила бы модальное окно сворачиваемым.
         WindowDrawnDecorations.SetTitleBarDecorations(dialog,
             TitleBarDecorations.Title | TitleBarDecorations.CloseButton);
 

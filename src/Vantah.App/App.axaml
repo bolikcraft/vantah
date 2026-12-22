@@ -66,8 +66,7 @@
         <Style Selector="Window">
             <Setter Property="Background" Value="{DynamicResource VantahWindowBackground}"/>
             <Setter Property="WindowDecorationsTheme" Value="{StaticResource VantahWindowDecorations}"/>
-            <!-- На заголовке только свернуть, развернуть и закрыть: полный экран на Wayland разрешён,
-                 без этого в шапке четвёртая кнопка. -->
+            <!-- Полный экран на Wayland разрешён: без этого сеттера в шапке четвёртая кнопка. -->
             <Setter Property="WindowDrawnDecorations.TitleBarDecorations"
                     Value="Title, MinimizeButton, MaximizeButton, CloseButton"/>
             <Setter Property="TransparencyBackgroundFallback" Value="{DynamicResource SystemControlBackgroundAltHighBrush}"/>

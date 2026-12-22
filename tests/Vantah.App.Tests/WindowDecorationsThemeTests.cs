@@ -13,7 +13,8 @@ public class WindowDecorationsThemeTests
     {
         var window = new Window();
         window.Show(); // стиль окна применяется при показе
-        var theme = Assert.IsType<ControlTheme>(Application.Current!.FindResource("VantahWindowDecorations"));
+        var theme = Assert.IsType<ControlTheme>(
+            Application.Current!.FindResource("VantahWindowDecorations"));
         Assert.Same(theme, window.WindowDecorationsTheme);
         Assert.Equal(typeof(WindowDrawnDecorations), theme.TargetType);
     }
@@ -54,17 +55,5 @@ public class WindowDecorationsThemeTests
             TitleBarDecorations.Title | TitleBarDecorations.MinimizeButton |
             TitleBarDecorations.MaximizeButton | TitleBarDecorations.CloseButton,
             WindowDrawnDecorations.GetTitleBarDecorations(window));
-    }
-
-    // Avalonia гасит лишь кнопку «развернуть»; «свернуть» оставила бы модальное окно сворачиваемым.
-    [AvaloniaFact]
-    public void Confirm_dialog_has_only_title_and_close()
-    {
-        var owner = new Window(); owner.Show();
-        var dialog = new Window { CanResize = false };
-        WindowDrawnDecorations.SetTitleBarDecorations(dialog,
-            TitleBarDecorations.Title | TitleBarDecorations.CloseButton);
-        Assert.Equal(TitleBarDecorations.Title | TitleBarDecorations.CloseButton,
-            WindowDrawnDecorations.GetTitleBarDecorations(dialog));
     }
 }

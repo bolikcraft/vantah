@@ -190,7 +190,8 @@
     <Style Selector="^:has-border /template/ Panel#PART_TitleBar">
       <Setter Property="Margin" Value="1,1,1,0"/>
     </Style>
-    <Style Selector="^:has-border /template/ StackPanel#PART_OverlayPanel">
+    <!-- Отступ держим и в развёрнутом окне: у него нет рамки, и :has-border гаснет. -->
+    <Style Selector="^ /template/ StackPanel#PART_OverlayPanel">
       <Setter Property="Margin" Value="0,7,8,7"/>
     </Style>
 
