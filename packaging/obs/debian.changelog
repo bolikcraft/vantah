@@ -1,3 +1,11 @@
+vantah (0.7.3-1) unstable; urgency=low
+
+  * Update to 0.7.3: native Wayland backend by VANTAH_BACKEND=wayland.
+    On Wayland, Vantah draws its own window frame with rounded corners
+    and uses the cursor theme of the desktop. X11 stays the default.
+
+ -- bolikcraft <bolikcraft@gmail.com>  Tue, 22 Dec 2026 00:00:00 +0000
+
 vantah (0.7.2-1) unstable; urgency=low
 
   * Update to 0.7.2.

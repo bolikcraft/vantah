@@ -1,4 +1,11 @@
 -------------------------------------------------------------------
+Tue Dec 22 00:00:00 UTC 2026 - bolikcraft <bolikcraft@gmail.com>
+
+- Update to 0.7.3: native Wayland backend by VANTAH_BACKEND=wayland.
+  On Wayland, Vantah draws its own window frame with rounded corners
+  and uses the cursor theme of the desktop. X11 stays the default.
+
+-------------------------------------------------------------------
 Fri Dec 11 00:00:00 UTC 2026 - bolikcraft <bolikcraft@gmail.com>
 
 - Update to 0.7.2: a new start of Vantah continues also when the first

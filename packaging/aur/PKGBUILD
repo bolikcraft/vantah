@@ -23,8 +23,8 @@ options=('!strip' '!debug')
 source_x86_64=("$pkgname-$pkgver-x86_64.tar.gz::$url/releases/download/v$pkgver/vantah-$pkgver-linux-x64.tar.gz")
 source_aarch64=("$pkgname-$pkgver-aarch64.tar.gz::$url/releases/download/v$pkgver/vantah-$pkgver-linux-arm64.tar.gz")
 
-sha256sums_x86_64=('5fdeb41ff0665c64a67df1213870cd383362d14186a09b5b98ac382c4127b73e')
-sha256sums_aarch64=('d757f880089b36412b5c0e8ebbdecbc4ecc9786b6b07ecf6f90a242dcf6bbcb0')
+sha256sums_x86_64=('a3e9a7153aa977eb3d938d966e7ba59708abcc2a0b72e632dec623756884dadf')
+sha256sums_aarch64=('e0c216ae77d765d635011c85a858a1e6113a5a6ff8e93cd0931cce94ac66ac1e')
 
 package() {
   # Каталог внутри архива повторяет имя ассета, т.е. RID, а не $CARCH.
