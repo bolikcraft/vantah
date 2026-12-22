@@ -23,6 +23,14 @@ public sealed class WindowClipConverter : IMultiValueConverter
         var radius = state == WindowState.Maximized
             ? 0
             : double.Parse(parameter?.ToString() ?? "0", CultureInfo.InvariantCulture);
-        return new RectangleGeometry { Rect = new Rect(bounds.Size), RadiusX = radius, RadiusY = radius };
+        // Контент и фон окна лежат ниже шапки. Скруглять у них только нижние углы нельзя
+        // (радиус у фигуры один на все четыре), поэтому верх фигуры вынесен за видимую область:
+        // там его закрывает шапка, а под её линией угол остаётся прямым.
+        return new RectangleGeometry
+        {
+            Rect = new Rect(0, -radius, bounds.Width, bounds.Height + radius),
+            RadiusX = radius,
+            RadiusY = radius,
+        };
     }
 }
