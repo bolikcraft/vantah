@@ -1,5 +1,6 @@
-using Avalonia;
+﻿using Avalonia;
 using System;
+using System.IO;
 using Vantah.App.Platform;
 using Vantah.App.ViewModels;
 using Vantah.Core.Config;
@@ -55,11 +56,19 @@ sealed class Program
     public static AppBuilder BuildAvaloniaApp() => BuildAvaloniaApp(StartupOptions.Default, null, false);
 
     private static AppBuilder BuildAvaloniaApp(StartupOptions options, SingleInstance? instance, bool unguarded)
-        => AppBuilder.Configure(() => new App(options, instance, unguarded))
-            .UseWindowingBackend(BackendPreference.Read(Environment.GetEnvironmentVariable))
+    {
+        var backend = BackendPreference.Read(Environment.GetEnvironmentVariable);
+        // Тему курсоров настраиваем до старта Avalonia: она читается один раз при подключении к композитору.
+        if (backend == WindowingBackend.Wayland)
+            CursorTheme.AliasUserThemeToDefault(
+                Path.Combine(VantahPaths.RuntimeDir, "cursors"));
+
+        return AppBuilder.Configure(() => new App(options, instance, unguarded))
+            .UseWindowingBackend(backend)
 #if DEBUG
             .WithDeveloperTools()
 #endif
             .WithInterFont()
             .LogToTrace();
+    }
 }

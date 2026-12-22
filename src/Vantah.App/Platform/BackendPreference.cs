@@ -23,10 +23,8 @@ public static class BackendPreference
     public const string EnvName = "VANTAH_BACKEND";
 
     /// <summary>
-    /// По умолчанию X11: на нативном Wayland Avalonia 12.1.1 не сообщает композитору app_id,
-    /// поэтому окно остаётся без иконки и имени в доке и переключателе окон (их issue #21783,
-    /// правка едет в их PR #21982). Как выйдет в релизе Avalonia — умолчанием станет Wayland,
-    /// а до тех пор нативный режим включается вручную: <c>VANTAH_BACKEND=wayland</c>.
+    /// По умолчанию X11: нативный Wayland ещё не проверен в живом сеансе на текущей Avalonia,
+    /// поэтому он включается вручную: <c>VANTAH_BACKEND=wayland</c>.
     /// Неизвестное значение — не повод падать: молча берём умолчание.
     /// </summary>
     public static WindowingBackend Read(Func<string, string?> env) =>
@@ -51,8 +49,13 @@ public static class BackendBuilderExtensions
         // запасным бэкендом и пробует реальное подключение к композитору, а не наличие
         // WAYLAND_DISPLAY. Значит, просьба про Wayland на X11-сессии не уронит приложение —
         // оно тихо откатится. Голый UseWayland в такой ситуации падает.
-        return backend == WindowingBackend.Wayland
-            ? configured.UseWaylandWithFallback()
-            : configured;
+        if (backend != WindowingBackend.Wayland) return configured;
+
+        // AppId обязан совпадать с именем desktop-файла (vantah.desktop): по нему GNOME ищет
+        // иконку и имя приложения для дока и переключателя окон. Умолчание Avalonia — имя сборки
+        // (Vantah.App), такого файла нет.
+        return configured
+            .With(new WaylandPlatformOptions { AppId = "vantah" })
+            .UseWaylandWithFallback();
     }
 }

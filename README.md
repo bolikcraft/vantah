@@ -101,6 +101,8 @@ compositor does not answer, the native backend falls back to X11. The About page
 shows the backend in use. This switch is an environment variable and not a config
 key on purpose: a backend that does not start leaves you without a window to
 change the value back.
+On GNOME the native backend takes the cursor theme from the desktop settings;
+on other desktops it uses the theme named `default`.
 
 The window works on any desktop that runs X11 applications — GNOME, KDE Plasma,
 Xfce, Cinnamon, MATE, Budgie, LXQt.
