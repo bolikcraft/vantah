@@ -97,6 +97,27 @@
   <content_rating type="oars-1.1" />
 
   <releases>
+    <release version="0.7.3" date="2026-12-22">
+      <url type="details">https://github.com/bolikcraft/vantah/releases/tag/v0.7.3</url>
+      <description>
+        <p>New in this release:</p>
+        <ul>
+          <li>Native Wayland backend. Set VANTAH_BACKEND=wayland before the start to try it. X11 stays the default.</li>
+          <li>On Wayland, Vantah draws its own window frame, and the corners of windows are rounded.</li>
+          <li>On Wayland, the cursor uses the theme of your desktop.</li>
+          <li>The About page shows the display server in use.</li>
+        </ul>
+        <p>Changed in this release:</p>
+        <ul>
+          <li>The background of the dark theme is a little lighter.</li>
+        </ul>
+        <p>Known issues on Wayland:</p>
+        <ul>
+          <li>A second start or "Show window" from the tray does not bring the window to the front.</li>
+          <li>Text is smaller than on X11.</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.7.2" date="2026-12-11">
       <url type="details">https://github.com/bolikcraft/vantah/releases/tag/v0.7.2</url>
       <description>
