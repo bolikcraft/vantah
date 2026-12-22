@@ -1,6 +1,7 @@
 using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Chrome;
 using Avalonia.Layout;
 using Avalonia.Media;
 
@@ -31,6 +32,9 @@ public static class ConfirmDialog
             WindowStartupLocation = WindowStartupLocation.CenterOwner,
             CanResize = false,
         };
+        // Avalonia гасит лишь кнопку «развернуть»; «свернуть» оставила бы модальное окно сворачиваемым.
+        WindowDrawnDecorations.SetTitleBarDecorations(dialog,
+            TitleBarDecorations.Title | TitleBarDecorations.CloseButton);
 
         var ok = new Button { Content = confirmText, IsDefault = true };
         var cancel = new Button { Content = cancelText, IsCancel = true };

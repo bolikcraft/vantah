@@ -10,17 +10,23 @@
     </Application.DataTemplates>
 
     <Application.Resources>
-        <!-- Кнопки берут системный акцент — тот же SystemAccentColor, из которого FluentTheme
-             красит ToggleSwitch, так что переключатели и синие кнопки совпадают по цвету.
-             Полупрозрачные варианты (фон при наведении/нажатии) — тот же цвет через Opacity. -->
-        <SolidColorBrush x:Key="AccentBrush" Color="{DynamicResource SystemAccentColor}"/>
-        <SolidColorBrush x:Key="AccentHoverBrush" Color="{DynamicResource SystemAccentColor}" Opacity="0.1"/>
-        <SolidColorBrush x:Key="AccentPressedBrush" Color="{DynamicResource SystemAccentColor}" Opacity="0.2"/>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceInclude Source="avares://Vantah.App/Views/VantahWindowDecorations.axaml"/>
+            </ResourceDictionary.MergedDictionaries>
 
-        <!-- Фон всех окон: цвет темы с прозрачностью. Кисть одна на приложение, поэтому ползунок
-             в настройках меняет только её Opacity — окна перекрашиваются сами (см. WindowTransparency).
-             Цвет берём динамически: при смене системной темы фон обязан переехать вместе с ней. -->
-        <SolidColorBrush x:Key="VantahWindowBackground" Color="{DynamicResource SystemAltHighColor}" Opacity="0.92"/>
+            <!-- Кнопки берут системный акцент — тот же SystemAccentColor, из которого FluentTheme
+                 красит ToggleSwitch, так что переключатели и синие кнопки совпадают по цвету.
+                 Полупрозрачные варианты (фон при наведении/нажатии) — тот же цвет через Opacity. -->
+            <SolidColorBrush x:Key="AccentBrush" Color="{DynamicResource SystemAccentColor}"/>
+            <SolidColorBrush x:Key="AccentHoverBrush" Color="{DynamicResource SystemAccentColor}" Opacity="0.1"/>
+            <SolidColorBrush x:Key="AccentPressedBrush" Color="{DynamicResource SystemAccentColor}" Opacity="0.2"/>
+
+            <!-- Фон всех окон: цвет темы с прозрачностью. Кисть одна на приложение, поэтому ползунок
+                 в настройках меняет только её Opacity — окна перекрашиваются сами (см. WindowTransparency).
+                 Цвет берём динамически: при смене системной темы фон обязан переехать вместе с ней. -->
+            <SolidColorBrush x:Key="VantahWindowBackground" Color="{DynamicResource SystemAltHighColor}" Opacity="0.92"/>
+        </ResourceDictionary>
     </Application.Resources>
 
     <Application.Styles>
@@ -29,8 +35,9 @@
         <!-- Единый вид кнопок: полые (только контур), скруглённые «пилюлей», синие.
              Фон/кисти FluentTheme заданы в шаблоне локально, поэтому наведение и нажатие
              перекрашиваем через внутренний ContentPresenter (иначе сеттеры по Button молчат).
-             Исключение — кнопка «Выход»: у неё свой класс signout, она остаётся красной. -->
-        <Style Selector="Button">
+             Исключение — кнопка «Выход»: у неё свой класс signout, она остаётся красной.
+             Кнопки рамки окна (класс caption) эти стили не трогают: у них своя тема. -->
+        <Style Selector="Button:not(.caption)">
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
             <Setter Property="BorderThickness" Value="1"/>
@@ -42,12 +49,12 @@
             <Setter Property="HorizontalContentAlignment" Value="Center"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
         </Style>
-        <Style Selector="Button:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Style Selector="Button:not(.caption):pointerover /template/ ContentPresenter#PART_ContentPresenter">
             <Setter Property="Background" Value="{DynamicResource AccentHoverBrush}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
             <Setter Property="TextElement.Foreground" Value="{DynamicResource AccentBrush}"/>
         </Style>
-        <Style Selector="Button:pressed /template/ ContentPresenter#PART_ContentPresenter">
+        <Style Selector="Button:not(.caption):pressed /template/ ContentPresenter#PART_ContentPresenter">
             <Setter Property="Background" Value="{DynamicResource AccentPressedBrush}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
             <Setter Property="TextElement.Foreground" Value="{DynamicResource AccentBrush}"/>
@@ -58,6 +65,11 @@
              в такой системе получило бы белую подложку и на тёмной теме. -->
         <Style Selector="Window">
             <Setter Property="Background" Value="{DynamicResource VantahWindowBackground}"/>
+            <Setter Property="WindowDecorationsTheme" Value="{StaticResource VantahWindowDecorations}"/>
+            <!-- На заголовке только свернуть, развернуть и закрыть: полный экран на Wayland разрешён,
+                 без этого в шапке четвёртая кнопка. -->
+            <Setter Property="WindowDrawnDecorations.TitleBarDecorations"
+                    Value="Title, MinimizeButton, MaximizeButton, CloseButton"/>
             <Setter Property="TransparencyBackgroundFallback" Value="{DynamicResource SystemControlBackgroundAltHighBrush}"/>
         </Style>
 
@@ -74,16 +86,16 @@
         <!-- «Опасные» кнопки (выход из аккаунта, отключение VPN) — тот же полый вид, но красный.
              Класс danger переопределяет только цвета поверх базовой кнопки; форму и паддинг
              задаёт вызывающая разметка. -->
-        <Style Selector="Button.danger">
+        <Style Selector="Button:not(.caption).danger">
             <Setter Property="BorderBrush" Value="#D9524A"/>
             <Setter Property="Foreground" Value="#D9524A"/>
         </Style>
-        <Style Selector="Button.danger:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Style Selector="Button:not(.caption).danger:pointerover /template/ ContentPresenter#PART_ContentPresenter">
             <Setter Property="Background" Value="#1AD9524A"/>
             <Setter Property="BorderBrush" Value="#D9524A"/>
             <Setter Property="TextElement.Foreground" Value="#D9524A"/>
         </Style>
-        <Style Selector="Button.danger:pressed /template/ ContentPresenter#PART_ContentPresenter">
+        <Style Selector="Button:not(.caption).danger:pressed /template/ ContentPresenter#PART_ContentPresenter">
             <Setter Property="Background" Value="#33D9524A"/>
             <Setter Property="BorderBrush" Value="#D9524A"/>
             <Setter Property="TextElement.Foreground" Value="#D9524A"/>
