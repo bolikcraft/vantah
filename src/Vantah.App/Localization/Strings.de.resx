@@ -277,6 +277,9 @@
   <data name="About_CliVersion" xml:space="preserve">
     <value>adguardvpn-cli:</value>
   </data>
+  <data name="About_DisplayServer" xml:space="preserve">
+    <value>Anzeigeserver:</value>
+  </data>
   <data name="About_LegalNotice" xml:space="preserve">
     <value>Vantah ist ein unabhängiger grafischer Client für das Programm adguardvpn-cli. Das Projekt steht in keiner Verbindung zu AdGuard und wird von AdGuard weder unterstützt noch empfohlen. „AdGuard“ und „AdGuard VPN“ sind Marken ihrer jeweiligen Inhaber und werden ausschließlich zur Angabe der Kompatibilität genannt.</value>
   </data>

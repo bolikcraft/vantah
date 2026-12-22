@@ -96,6 +96,7 @@ public static class LocKeys
     // Вкладка «О программе»
     public const string About_Version = "About_Version";
     public const string About_CliVersion = "About_CliVersion";
+    public const string About_DisplayServer = "About_DisplayServer";
     public const string About_LegalNotice = "About_LegalNotice";
 
     // Вкладка «Процессы»

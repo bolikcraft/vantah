@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="Vantah.App.App"
              xmlns:local="using:Vantah.App"
+             xmlns:v="using:Vantah.App.Views"
              RequestedThemeVariant="Default">
              <!-- "Default" ThemeVariant follows system theme variant. "Dark" or "Light" are other available options. -->
 
@@ -10,17 +11,33 @@
     </Application.DataTemplates>
 
     <Application.Resources>
-        <!-- Кнопки берут системный акцент — тот же SystemAccentColor, из которого FluentTheme
-             красит ToggleSwitch, так что переключатели и синие кнопки совпадают по цвету.
-             Полупрозрачные варианты (фон при наведении/нажатии) — тот же цвет через Opacity. -->
-        <SolidColorBrush x:Key="AccentBrush" Color="{DynamicResource SystemAccentColor}"/>
-        <SolidColorBrush x:Key="AccentHoverBrush" Color="{DynamicResource SystemAccentColor}" Opacity="0.1"/>
-        <SolidColorBrush x:Key="AccentPressedBrush" Color="{DynamicResource SystemAccentColor}" Opacity="0.2"/>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceInclude Source="avares://Vantah.App/Views/VantahWindowDecorations.axaml"/>
+            </ResourceDictionary.MergedDictionaries>
 
-        <!-- Фон всех окон: цвет темы с прозрачностью. Кисть одна на приложение, поэтому ползунок
-             в настройках меняет только её Opacity — окна перекрашиваются сами (см. WindowTransparency).
-             Цвет берём динамически: при смене системной темы фон обязан переехать вместе с ней. -->
-        <SolidColorBrush x:Key="VantahWindowBackground" Color="{DynamicResource SystemAltHighColor}" Opacity="0.92"/>
+            <!-- Кнопки берут системный акцент — тот же SystemAccentColor, из которого FluentTheme
+                 красит ToggleSwitch, так что переключатели и синие кнопки совпадают по цвету.
+                 Полупрозрачные варианты (фон при наведении/нажатии) — тот же цвет через Opacity. -->
+            <SolidColorBrush x:Key="AccentBrush" Color="{DynamicResource SystemAccentColor}"/>
+            <SolidColorBrush x:Key="AccentHoverBrush" Color="{DynamicResource SystemAccentColor}" Opacity="0.1"/>
+            <SolidColorBrush x:Key="AccentPressedBrush" Color="{DynamicResource SystemAccentColor}" Opacity="0.2"/>
+
+            <!-- Фон всех окон: цвет темы с прозрачностью. Кисть одна на приложение, поэтому ползунок
+                 в настройках меняет только её Opacity — окна перекрашиваются сами (см. WindowTransparency).
+                 Цвет берём динамически: при смене системной темы фон обязан переехать вместе с ней. -->
+            <SolidColorBrush x:Key="VantahWindowBackground" Color="{DynamicResource VantahWindowBaseColor}" Opacity="0.92"/>
+
+            <!-- В тёмной теме фон задаём сами, светлее системного; светлая берёт системный цвет. -->
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Dark">
+                    <Color x:Key="VantahWindowBaseColor">#222226</Color>
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Light">
+                    <StaticResource x:Key="VantahWindowBaseColor" ResourceKey="SystemAltHighColor" />
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+        </ResourceDictionary>
     </Application.Resources>
 
     <Application.Styles>
@@ -29,8 +46,9 @@
         <!-- Единый вид кнопок: полые (только контур), скруглённые «пилюлей», синие.
              Фон/кисти FluentTheme заданы в шаблоне локально, поэтому наведение и нажатие
              перекрашиваем через внутренний ContentPresenter (иначе сеттеры по Button молчат).
-             Исключение — кнопка «Выход»: у неё свой класс signout, она остаётся красной. -->
-        <Style Selector="Button">
+             Исключение — кнопка «Выход»: у неё свой класс signout, она остаётся красной.
+             Кнопки рамки окна (класс caption) эти стили не трогают: у них своя тема. -->
+        <Style Selector="Button:not(.caption)">
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
             <Setter Property="BorderThickness" Value="1"/>
@@ -42,12 +60,12 @@
             <Setter Property="HorizontalContentAlignment" Value="Center"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
         </Style>
-        <Style Selector="Button:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Style Selector="Button:not(.caption):pointerover /template/ ContentPresenter#PART_ContentPresenter">
             <Setter Property="Background" Value="{DynamicResource AccentHoverBrush}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
             <Setter Property="TextElement.Foreground" Value="{DynamicResource AccentBrush}"/>
         </Style>
-        <Style Selector="Button:pressed /template/ ContentPresenter#PART_ContentPresenter">
+        <Style Selector="Button:not(.caption):pressed /template/ ContentPresenter#PART_ContentPresenter">
             <Setter Property="Background" Value="{DynamicResource AccentPressedBrush}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
             <Setter Property="TextElement.Foreground" Value="{DynamicResource AccentBrush}"/>
@@ -58,7 +76,56 @@
              в такой системе получило бы белую подложку и на тёмной теме. -->
         <Style Selector="Window">
             <Setter Property="Background" Value="{DynamicResource VantahWindowBackground}"/>
+            <!-- Скруглённые углы окна. Стиль сильнее темы, поэтому шаблон задаём здесь, а не новой темой.
+                 Повторяет DefaultWindowTheme из FluentTheme. Штатный фон окна безымянный, к нему не
+                 обратиться из стиля, поэтому у нашего есть имя PART_RoundedFrame. -->
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Panel>
+                        <Border Name="PART_TransparencyFallback" IsHitTestVisible="False" />
+                        <Border Name="PART_RoundedFrame"
+                                Background="{TemplateBinding Background}" IsHitTestVisible="False" />
+                        <Panel Background="Transparent" Margin="{TemplateBinding WindowDecorationMargin}" />
+                        <VisualLayerManager Name="PART_VisualLayerManager">
+                            <ContentPresenter Name="PART_ContentPresenter"
+                                              ContentTemplate="{TemplateBinding ContentTemplate}"
+                                              Content="{TemplateBinding Content}"
+                                              Margin="{TemplateBinding Padding}"
+                                              HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                        </VisualLayerManager>
+                    </Panel>
+                </ControlTemplate>
+            </Setter>
+            <Setter Property="WindowDecorationsTheme" Value="{StaticResource VantahWindowDecorations}"/>
+            <!-- Полный экран на Wayland разрешён: без этого сеттера в шапке четвёртая кнопка. -->
+            <Setter Property="WindowDrawnDecorations.TitleBarDecorations"
+                    Value="Title, MinimizeButton, MaximizeButton, CloseButton"/>
             <Setter Property="TransparencyBackgroundFallback" Value="{DynamicResource SystemControlBackgroundAltHighBrush}"/>
+        </Style>
+
+        <!-- Скруглённые углы — только у окна с нарисованной рамкой (класс drawn-frame, на X11 его нет):
+             внутри прямоугольной системной рамки вырезы по углам были бы видны. Фон и контент обрезаны
+             по одной фигуре. Радиус совпадает с PART_WindowBorder темы рамки (VantahWindowDecorations). -->
+        <Style Selector="Window.drawn-frame /template/ Border#PART_RoundedFrame">
+            <Setter Property="Clip">
+                <Setter.Value>
+                    <MultiBinding Converter="{x:Static v:WindowClipConverter.Instance}" ConverterParameter="12">
+                        <Binding Path="$self.Bounds" />
+                        <Binding Path="WindowState" RelativeSource="{RelativeSource TemplatedParent}" />
+                    </MultiBinding>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style Selector="Window.drawn-frame /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Clip">
+                <Setter.Value>
+                    <MultiBinding Converter="{x:Static v:WindowClipConverter.Instance}" ConverterParameter="12">
+                        <Binding Path="$self.Bounds" />
+                        <Binding Path="WindowState" RelativeSource="{RelativeSource TemplatedParent}" />
+                    </MultiBinding>
+                </Setter.Value>
+            </Setter>
         </Style>
 
         <!-- Служебные окна открываются поверх главного, фон у них один и тот же, и на тёмной теме
@@ -67,26 +134,32 @@
              поэтому виден в обеих. Рамку рисует ContentPresenter шаблона окна: своей рамки у Window
              нет, а оборачивать контент лишним Border незачем. -->
         <Style Selector="Window.dialog /template/ ContentPresenter#PART_ContentPresenter">
+            <!-- На X11 рамка системная: все четыре грани свои. -->
             <Setter Property="BorderBrush" Value="#55808080"/>
             <Setter Property="BorderThickness" Value="1"/>
+        </Style>
+        <Style Selector="Window.dialog.drawn-frame /template/ ContentPresenter#PART_ContentPresenter">
+            <!-- Верхнюю грань рисует тема рамки окна: своя дала бы под шапкой двойную линию. -->
+            <Setter Property="BorderBrush" Value="#55808080"/>
+            <Setter Property="BorderThickness" Value="1,0,1,1"/>
         </Style>
 
         <!-- «Опасные» кнопки (выход из аккаунта, отключение VPN) — тот же полый вид, но красный.
              Класс danger переопределяет только цвета поверх базовой кнопки; форму и паддинг
              задаёт вызывающая разметка. -->
-        <Style Selector="Button.danger">
+        <Style Selector="Button:not(.caption).danger">
             <Setter Property="BorderBrush" Value="#D9524A"/>
             <Setter Property="Foreground" Value="#D9524A"/>
         </Style>
-        <Style Selector="Button.danger:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Style Selector="Button:not(.caption).danger:pointerover /template/ ContentPresenter#PART_ContentPresenter">
             <Setter Property="Background" Value="#1AD9524A"/>
             <Setter Property="BorderBrush" Value="#D9524A"/>
             <Setter Property="TextElement.Foreground" Value="#D9524A"/>
         </Style>
-        <Style Selector="Button.danger:pressed /template/ ContentPresenter#PART_ContentPresenter">
+        <Style Selector="Button:not(.caption).danger:pressed /template/ ContentPresenter#PART_ContentPresenter">
             <Setter Property="Background" Value="#33D9524A"/>
             <Setter Property="BorderBrush" Value="#D9524A"/>
             <Setter Property="TextElement.Foreground" Value="#D9524A"/>
         </Style>
     </Application.Styles>
-</Application>
+</Application>

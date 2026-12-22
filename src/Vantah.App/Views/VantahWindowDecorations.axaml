@@ -1,0 +1,285 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <BoxShadows x:Key="VantahWindowBorderBoxShadow">0 2 10 2 #80000000</BoxShadows>
+
+  <ControlTheme x:Key="VantahCaptionButton" TargetType="Button">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource CaptionButtonForeground}"/>
+    <Setter Property="Width" Value="24"/>
+    <Setter Property="Height" Value="24"/>
+    <!-- Явный центр: Stretch при фиксированной высоте в горизонтальном StackPanel прижимает кнопку к низу полосы. -->
+    <Setter Property="VerticalAlignment" Value="Center"/>
+    <Setter Property="(WindowDecorationProperties.ElementRole)" Value="DecorationsElement"/>
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Background="{TemplateBinding Background}" CornerRadius="6">
+          <ContentPresenter Name="PART_ContentPresenter"
+                            Background="Transparent"
+                            Content="{TemplateBinding Content}"/>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+
+    <!-- Наведение красит Border: у ContentPresenter нет скругления углов.
+         Заливка — цвет глифа с прозрачностью: белая была бы не видна на светлой теме. -->
+    <Style Selector="^:pointerover /template/ Border">
+      <Setter Property="Background" Value="{DynamicResource CaptionButtonForeground}" />
+      <Setter Property="Opacity" Value="0.08" />
+    </Style>
+
+    <Style Selector="^:pressed /template/ Border">
+      <Setter Property="Background" Value="{DynamicResource CaptionButtonForeground}" />
+      <Setter Property="Opacity" Value="0.04" />
+    </Style>
+
+    <Style Selector="^.close:pointerover /template/ Border">
+      <Setter Property="Background" Value="#FF5C5C" />
+      <Setter Property="Opacity" Value="1" />
+    </Style>
+
+    <!-- На красном крестик белый: глифы берут цвет кнопки. -->
+    <Style Selector="^.close:pointerover">
+      <Setter Property="Foreground" Value="White" />
+    </Style>
+
+    <Style Selector="^.close:pressed /template/ Border">
+      <Setter Property="Background" Value="#E04848" />
+      <Setter Property="Opacity" Value="1" />
+    </Style>
+
+    <Style Selector="^.close:pressed">
+      <Setter Property="Foreground" Value="White" />
+    </Style>
+
+  </ControlTheme>
+
+  <ControlTheme x:Key="VantahWindowDecorations" TargetType="WindowDrawnDecorations">
+    <Setter Property="DefaultTitleBarHeight" Value="36"/>
+    <Setter Property="DefaultFrameThickness" Value="1"/>
+    <Setter Property="DefaultShadowThickness" Value="8"/>
+    <Setter Property="Template">
+      <WindowDrawnDecorationsTemplate>
+        <WindowDrawnDecorationsContent>
+
+          <WindowDrawnDecorationsContent.Underlay>
+            <Panel x:Name="PART_UnderlayWrapper">
+              <Border x:Name="PART_WindowBorder"
+                      Background="{DynamicResource SystemControlTransparentBrush}"
+                      BorderThickness="{TemplateBinding FrameThickness}"
+                      BorderBrush="#33FFFFFF"
+                      CornerRadius="12"
+                      IsHitTestVisible="False" />
+              <!-- Фон полосы — та же кисть, что у окна: одинаковая прозрачность, без стыка.
+                   Фон рисует дочерний Border: у Panel нет скругления, а верхние углы окна скруглены. -->
+              <Panel x:Name="PART_TitleBar" VerticalAlignment="Top"
+                     Height="{TemplateBinding TitleBarHeight}"
+                     IsVisible="{TemplateBinding HasTitleBar}"
+                     WindowDecorationProperties.ElementRole="TitleBar">
+                <Border x:Name="PART_TitleBarBackground" CornerRadius="11,11,0,0"
+                        Background="{DynamicResource VantahWindowBackground}" />
+              </Panel>
+              <!-- Линия под шапкой. Отступ равен DefaultTitleBarHeight: Margin не принимает TemplateBinding. -->
+              <Border VerticalAlignment="Top" Height="1"
+                      Margin="0,36,0,0"
+                      Background="#26FFFFFF"
+                      IsVisible="{TemplateBinding HasTitleBar}" />
+
+            </Panel>
+          </WindowDrawnDecorationsContent.Underlay>
+
+          <WindowDrawnDecorationsContent.Overlay>
+            <!-- Overlay: only interactive caption buttons -->
+            <Panel x:Name="PART_OverlayWrapper">
+              <!-- Title text lives in overlay so it renders above client content -->
+              <Panel x:Name="PART_TitleTextPanel" VerticalAlignment="Top"
+                     Height="{TemplateBinding TitleBarHeight}"
+                     IsHitTestVisible="False"
+                     IsVisible="{TemplateBinding HasTitleBar}">
+                <StackPanel Orientation="Horizontal" Spacing="8" Margin="12,0,0,0"
+                            VerticalAlignment="Center">
+                  <Image Width="16" Height="16" Source="avares://Vantah.App/Assets/vantah.ico"/>
+                  <TextBlock Text="{TemplateBinding Title}"
+                             FontSize="14" FontWeight="SemiBold"
+                             TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+              </Panel>
+              <StackPanel x:Name="PART_OverlayPanel"
+                          VerticalAlignment="Top"
+                          HorizontalAlignment="Right"
+                          Height="{TemplateBinding TitleBarHeight}"
+                          IsVisible="{TemplateBinding HasTitleBar}"
+                          Orientation="Horizontal"
+                          Spacing="6"
+                          >
+                <Button x:Name="PART_FullScreenButton"
+                        Classes="caption"
+                        Theme="{StaticResource VantahCaptionButton}"
+                        WindowDecorationProperties.ElementRole="FullScreenButton">
+                  <Viewbox Width="13" Margin="2">
+                    <Path Name="FullScreenButtonPath"
+                          Stretch="UniformToFill"
+                          Fill="{DynamicResource CaptionButtonForeground}"
+                          Data="M2048 2048v-819h-205v469l-1493 -1493h469v-205h-819v819h205v-469l1493 1493h-469v205h819z" />
+                  </Viewbox>
+                </Button>
+                <Button x:Name="PART_MinimizeButton"
+                        Classes="caption"
+                        Theme="{StaticResource VantahCaptionButton}"
+                        WindowDecorationProperties.ElementRole="MinimizeButton">
+                  <Viewbox Width="11" Margin="2">
+                    <Path Data="M0,5.5 h11" StrokeThickness="1"
+                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                  </Viewbox>
+                </Button>
+                <Button x:Name="PART_MaximizeButton"
+                        Classes="caption"
+                        Theme="{StaticResource VantahCaptionButton}"
+                        WindowDecorationProperties.ElementRole="MaximizeButton">
+                  <Viewbox Width="12" Margin="2">
+                    <Viewbox.RenderTransform>
+                      <RotateTransform Angle="-90" />
+                    </Viewbox.RenderTransform>
+                    <!-- Имя не менять: стиль :maximized ниже подменяет фигуру тем же штрихом. -->
+                    <Path Name="RestoreButtonPath"
+                          Data="M0.5,0.5 h11 v11 h-11 z" StrokeThickness="1"
+                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                  </Viewbox>
+                </Button>
+                <Button x:Name="PART_CloseButton"
+                        Classes="caption close"
+                        Theme="{StaticResource VantahCaptionButton}"
+                        WindowDecorationProperties.ElementRole="CloseButton">
+                  <Viewbox Width="10" Margin="2">
+                    <Path Data="M0,0 l12,12 M12,0 l-12,12" StrokeThickness="1.2"
+                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                  </Viewbox>
+                </Button>
+              </StackPanel>
+            </Panel>
+          </WindowDrawnDecorationsContent.Overlay>
+
+          <WindowDrawnDecorationsContent.FullscreenPopover>
+            <Panel Height="{TemplateBinding DefaultTitleBarHeight}"
+                   VerticalAlignment="Top"
+                   Background="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}"
+                   WindowDecorationProperties.ElementRole="DecorationsElement">
+              <TextBlock x:Name="PART_PopoverTitleText"
+                         Text="{TemplateBinding Title}"
+                         VerticalAlignment="Center"
+                         Margin="12,0,0,0"
+                         FontSize="12" />
+              <StackPanel HorizontalAlignment="Right"
+                          Orientation="Horizontal"
+                          Spacing="6"
+                          >
+                <Button x:Name="PART_PopoverFullScreenButton"
+                        Classes="caption"
+                        Theme="{StaticResource VantahCaptionButton}"
+                        WindowDecorationProperties.ElementRole="FullScreenButton">
+                  <Viewbox Width="13" Margin="2">
+                    <Path Stretch="UniformToFill"
+                          Fill="{DynamicResource CaptionButtonForeground}"
+                          Data="M205 1024h819v-819h-205v469l-674 -674l-145 145l674 674h-469v205zM1374 1229h469v-205h-819v819h205v-469l674 674l145 -145z" />
+                  </Viewbox>
+                </Button>
+                <Button x:Name="PART_PopoverCloseButton"
+                        Classes="caption close"
+                        Theme="{StaticResource VantahCaptionButton}"
+                        WindowDecorationProperties.ElementRole="CloseButton">
+                  <Viewbox Width="10" Margin="2">
+                    <Path Data="M0,0 l12,12 M12,0 l-12,12" StrokeThickness="1.2"
+                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                  </Viewbox>
+                </Button>
+              </StackPanel>
+            </Panel>
+          </WindowDrawnDecorationsContent.FullscreenPopover>
+
+        </WindowDrawnDecorationsContent>
+      </WindowDrawnDecorationsTemplate>
+    </Setter>
+
+    <!-- Shadow: inset border and add drop shadow -->
+    <Style Selector="^:has-shadow /template/ Panel#PART_UnderlayWrapper">
+      <Setter Property="Margin" Value="{TemplateBinding ShadowThickness}"/>
+    </Style>
+    <Style Selector="^:has-shadow /template/ Border#PART_WindowBorder">
+      <Setter Property="BoxShadow" Value="{DynamicResource VantahWindowBorderBoxShadow}"/>
+    </Style>
+    <Style Selector="^:has-shadow /template/ Panel#PART_OverlayWrapper">
+      <Setter Property="Margin" Value="{TemplateBinding ShadowThickness}"/>
+    </Style>
+
+    <!-- Border: inset titlebar and buttons inside frame -->
+    <Style Selector="^:has-border /template/ Panel#PART_TitleTextPanel">
+      <Setter Property="Margin" Value="1,1,1,0"/>
+    </Style>
+    <Style Selector="^:has-border /template/ Panel#PART_TitleBar">
+      <Setter Property="Margin" Value="1,1,1,0"/>
+    </Style>
+    <!-- Кнопки центрируются в полосе сами (VerticalAlignment=Center в теме кнопки), поэтому
+         вертикальный отступ панели даёт сдвиг вниз. -->
+    <Style Selector="^ /template/ StackPanel#PART_OverlayPanel">
+      <Setter Property="Margin" Value="0,0,8,0"/>
+    </Style>
+
+    <!-- Развёрнутое окно прижато к краям экрана: углы у него прямые. -->
+    <Style Selector="^:maximized /template/ Border#PART_WindowBorder">
+      <Setter Property="CornerRadius" Value="0"/>
+    </Style>
+    <Style Selector="^:maximized /template/ Border#PART_TitleBarBackground">
+      <Setter Property="CornerRadius" Value="0"/>
+    </Style>
+
+    <!-- Maximized: restore button path changes -->
+    <Style Selector="^:maximized /template/ Path#RestoreButtonPath">
+      <Setter Property="Data" Value="M0.5,3.5 h8 v8 h-8 z M3.5,3.5 v-3 h8 v8 h-3"/>
+      <Setter Property="StrokeThickness" Value="1"/>
+    </Style>
+
+    <!-- Disabled buttons -->
+    <Style Selector="^ /template/ Button:disabled">
+      <Setter Property="Opacity" Value="0.2"/>
+    </Style>
+
+    <!-- Hide title bar elements when the platform does not support the action
+         or when they aren't requested by WindowDrawnDecorations.TitleBarDecorationHints -->
+    <Style Selector="^:not(:has-minimize) /template/ Button#PART_MinimizeButton">
+      <Setter Property="IsVisible" Value="False"/>
+    </Style>
+    <Style Selector="^:not(:has-maximize) /template/ Button#PART_MaximizeButton">
+      <Setter Property="IsVisible" Value="False"/>
+    </Style>
+    <Style Selector="^:not(:has-fullscreen) /template/ Button#PART_FullScreenButton">
+      <Setter Property="IsVisible" Value="False"/>
+    </Style>
+    <Style Selector="^:not(:has-fullscreen) /template/ Button#PART_PopoverFullScreenButton">
+      <Setter Property="IsVisible" Value="False"/>
+    </Style>
+    <Style Selector="^:not(:has-close) /template/ Button#PART_CloseButton">
+      <Setter Property="IsVisible" Value="False"/>
+    </Style>
+    <Style Selector="^:not(:has-close) /template/ Button#PART_PopoverCloseButton">
+      <Setter Property="IsVisible" Value="False"/>
+    </Style>
+    <Style Selector="^:not(:has-title) /template/ Panel#PART_TitleTextPanel">
+      <Setter Property="IsVisible" Value="False"/>
+    </Style>
+    <Style Selector="^:not(:has-title) /template/ TextBlock#PART_PopoverTitleText">
+      <Setter Property="IsVisible" Value="False"/>
+    </Style>
+
+    <!-- Fullscreen: hide overlay and titlebar (popover takes over) -->
+    <Style Selector="^:fullscreen /template/ Panel#PART_TitleTextPanel">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="^:fullscreen /template/ StackPanel#PART_OverlayPanel">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="^:fullscreen /template/ Panel#PART_TitleBar">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+  </ControlTheme>
+</ResourceDictionary>

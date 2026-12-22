@@ -19,6 +19,14 @@
       <Setter Property="MinHeight" Value="0"/>
     </Style>
 
+    <!-- На X11 рамка системная, своей шапки над контентом нет: плашкам и меню нужен свой отступ сверху. -->
+    <Style Selector="Window:not(.drawn-frame) StackPanel#BannerHost">
+      <Setter Property="Margin" Value="0,10,0,0"/>
+    </Style>
+    <Style Selector="Window:not(.drawn-frame) Button#MenuButton">
+      <Setter Property="Margin" Value="0,3,12,0"/>
+    </Style>
+
     <!-- Акцентная полоса под выбранной вкладкой (PART_SelectedPipe во FluentTheme) убрана.
          Выбранная вкладка и так отличается цветом текста от остальных.
          Гасим именно Opacity: IsVisible/Height/Background у этой части заданы в шаблоне
@@ -28,13 +36,15 @@
     </Style>
   </Window.Styles>
 
-  <!-- Верхняя строка — плашки об обновлениях Vantah и AdGuard VPN; они вне логин-гейта. -->
+  <!-- Верхняя строка — плашки об обновлениях Vantah и AdGuard VPN; они вне логин-гейта.
+       Отступ лежит на плашках, а не на панели: панель с пустым отступом сохраняет высоту
+       и при скрытых плашках сдвигает вкладки вниз. -->
   <Grid RowDefinitions="Auto,*">
 
-    <StackPanel Grid.Row="0" Spacing="8" Margin="10,10,10,0">
+    <StackPanel x:Name="BannerHost" Grid.Row="0" Spacing="8">
 
       <Border x:Name="UpdateBannerHost"
-              Background="#333B82F6" CornerRadius="6" Padding="10"
+              Background="#333B82F6" CornerRadius="6" Padding="10" Margin="10,10,10,0"
               IsVisible="{Binding UpdateBanner.IsVisible, FallbackValue=False}">
         <DockPanel LastChildFill="True">
           <Button DockPanel.Dock="Right" Margin="8,0,0,0"
@@ -51,7 +61,7 @@
       </Border>
 
       <Border x:Name="CliUpdateBannerHost"
-              Background="#333B82F6" CornerRadius="6" Padding="10"
+              Background="#333B82F6" CornerRadius="6" Padding="10" Margin="10,10,10,0"
               IsVisible="{Binding CliUpdateBanner.IsVisible, FallbackValue=False}">
         <DockPanel LastChildFill="True">
           <Button DockPanel.Dock="Right" Margin="8,0,0,0"
@@ -96,7 +106,7 @@
     </TabControl>
 
     <!-- Меню служебных экранов: лежит поверх полосы вкладок TabControl, прижато вправо. -->
-    <Button Margin="0,3,12,0"
+    <Button x:Name="MenuButton" Margin="0,4,12,0"
             Padding="10,2"
             FontSize="16"
             Content="☰"
