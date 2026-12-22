@@ -200,7 +200,11 @@ public partial class App : Application
             var window = new MainWindow { DataContext = mainVm };
             mainWindowRef = window;
             // Бэкенд узнаём по открытому окну: до этого платформенного хэндла ещё нет.
-            window.Opened += (_, _) => about.DisplayServer = WindowingBackendProbe.Describe(window);
+            window.Opened += (_, _) =>
+            {
+                about.DisplayServer = WindowingBackendProbe.Describe(window);
+                WindowingBackendProbe.MarkDrawnFrame(window);
+            };
             // Окно открывает сам лайфтайм — то, что лежит в MainWindow. Со стартом в трей
             // показывать нечего, поэтому при --minimized не назначаем его вовсе.
             if (!_options.Minimized) desktop.MainWindow = window;

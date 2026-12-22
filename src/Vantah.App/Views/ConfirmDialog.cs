@@ -4,6 +4,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Chrome;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Vantah.App.Platform;
 
 namespace Vantah.App.Views;
 
@@ -35,6 +36,7 @@ public static class ConfirmDialog
         // Avalonia гасит лишь «развернуть»; «свернуть» оставила бы модальное окно сворачиваемым.
         WindowDrawnDecorations.SetTitleBarDecorations(dialog,
             TitleBarDecorations.Title | TitleBarDecorations.CloseButton);
+        dialog.Opened += (_, _) => WindowingBackendProbe.MarkDrawnFrame(dialog);
 
         var ok = new Button { Content = confirmText, IsDefault = true };
         var cancel = new Button { Content = cancelText, IsCancel = true };

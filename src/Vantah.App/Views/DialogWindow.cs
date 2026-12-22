@@ -1,5 +1,6 @@
 using System;
 using Avalonia.Controls;
+using Vantah.App.Platform;
 using Vantah.App.Localization;
 using Vantah.App.Services;
 
@@ -23,6 +24,7 @@ public sealed class DialogWindow : Window
         // Тонкая рамка по краю контента (стиль Window.dialog в App.axaml): без неё служебное окно
         // сливается с главным — фон у них общий, а рамку окна тёмная тема почти не показывает.
         Classes.Add("dialog");
+        Opened += (_, _) => WindowingBackendProbe.MarkDrawnFrame(this);
         WindowTransparency.Enable(this);
         Width = width;
         Height = height;

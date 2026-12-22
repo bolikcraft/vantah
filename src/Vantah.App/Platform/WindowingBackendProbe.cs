@@ -13,6 +13,17 @@ public static class WindowingBackendProbe
 
     public const string X11Name = "X11";
     public const string WaylandName = "Wayland";
+    public const string DrawnFrameClass = "drawn-frame";
+
+    /// <summary>
+    /// Класс окна для стилей: рамку приложение рисует само только на Wayland, на X11 её рисует
+    /// менеджер окон. Скругление углов и отступы под свою рамку включены только у такого окна.
+    /// </summary>
+    public static void MarkDrawnFrame(Window window)
+    {
+        if (Describe(window) == WaylandName)
+            window.Classes.Add(DrawnFrameClass);
+    }
 
     /// <summary>
     /// Вызывать только после открытия окна: до этого платформенного хэндла ещё нет и X11
