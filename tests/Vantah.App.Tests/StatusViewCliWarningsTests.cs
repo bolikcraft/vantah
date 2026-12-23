@@ -12,7 +12,7 @@ namespace Vantah.App.Tests;
 public class StatusViewCliWarningsTests
 {
     [AvaloniaFact]
-    public void Warnings_are_rendered_under_the_exclusions_line()
+    public void Warnings_are_rendered()
     {
         var (vm, store) = MakeStatusVm();
         var window = Show(vm);

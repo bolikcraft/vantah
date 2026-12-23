@@ -1,11 +1,8 @@
-using Vantah.App.Localization;
-using Vantah.App.Notifications;
 using Vantah.App.Services;
 using Vantah.App.Tests.Fakes;
 using Vantah.App.Tests.Notifications;
 using Vantah.Core.History;
 using Vantah.Core.Models;
-using Vantah.Core.Notifications;
 using Vantah.Core.State;
 using Vantah.Core.Traffic;
 using Vantah.Core.Vpn;
@@ -50,6 +47,22 @@ public class VpnCoordinatorCliWarningsTests
 
         await coord.DisconnectAsync(TestContext.Current.CancellationToken);
 
+        Assert.Empty(store.Current.CliWarnings);
+    }
+
+    [Fact]
+    public async Task Missing_cli_clears_the_warnings()
+    {
+        var vpn = new FakeLinkVpnService(new VpnStatus(true, "AMSTERDAM", "TUN", "tun0") { Warnings = Warnings });
+        var (coord, store, _) = Make(vpn);
+        await coord.PollOnceAsync(TestContext.Current.CancellationToken);
+        Assert.Equal(Warnings, store.Current.CliWarnings);
+
+        // Следующий опрос не находит CLI.
+        vpn.Missing = true;
+        await coord.PollOnceAsync(TestContext.Current.CancellationToken);
+
+        Assert.Equal(ConnectionState.CliMissing, store.Current.Connection);
         Assert.Empty(store.Current.CliWarnings);
     }
 

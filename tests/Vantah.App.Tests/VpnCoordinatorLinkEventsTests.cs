@@ -3,6 +3,8 @@ using Vantah.App.Notifications;
 using Vantah.App.Services;
 using Vantah.App.Tests.Fakes;
 using Vantah.App.Tests.Notifications;
+using Vantah.Core.Cli;
+using Vantah.Core.Errors;
 using Vantah.Core.History;
 using Vantah.Core.Models;
 using Vantah.Core.Notifications;
@@ -233,6 +235,9 @@ internal sealed class FakeLinkVpnService(VpnStatus status) : IVpnService
     public VpnStatus Status { get; set; } = status;
     public bool Fail { get; set; }
 
+    /// <summary>CLI не находится: опрос и команды бросают <see cref="CliMissingException"/>.</summary>
+    public bool Missing { get; set; }
+
     /// <summary>Задержка ответа `status` — ею воспроизводим подвисший опрос.</summary>
     public TaskCompletionSource? StatusGate { get; set; }
 
@@ -254,6 +259,8 @@ internal sealed class FakeLinkVpnService(VpnStatus status) : IVpnService
     public async Task<VpnStatus> GetStatusAsync(CancellationToken ct = default)
     {
         if (StatusGate is { } gate) await gate.Task;
+        if (Missing)
+            throw new CliMissingException(new AppError(AppErrorCode.CliMissing, "adguardvpn-cli"), new System.ComponentModel.Win32Exception(2));
         if (Fail) throw new InvalidOperationException("CLI молчит");
         return Status;
     }
