@@ -49,6 +49,7 @@ public partial class StatusViewModel : ErrorAwareViewModel
     [ObservableProperty] private string _log = "";
     // CLI не установлен: вместо кнопки подключения показываем, что поставить и где взять.
     [ObservableProperty] private bool _isCliMissing;
+    [ObservableProperty] private bool _killSwitchReconnecting;
 
     public Uri CliInstallUri { get; } = new(CliInstallUrl);
 
@@ -150,6 +151,7 @@ public partial class StatusViewModel : ErrorAwareViewModel
         IsConnecting = s.Connection == ConnectionState.Connecting;
         IsDisconnecting = s.Connection == ConnectionState.Disconnecting;
         IsStatusUnknown = s.Connection == ConnectionState.Unknown;
+        KillSwitchReconnecting = s.KillSwitchReconnecting;
         // Connecting сюда НЕ входит: кнопка в этом состоянии активна и прерывает подключение.
         IsBusy = s.Connection is ConnectionState.Disconnecting or ConnectionState.Unknown;
         if (s.Traffic is { } t)

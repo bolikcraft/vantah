@@ -90,6 +90,9 @@
       <TextBlock Text="{Binding Location}" FontSize="16" HorizontalAlignment="Center"/>
       <TextBlock Text="{Binding Mode}" Opacity="0.7" HorizontalAlignment="Center"/>
       <TextBlock Text="{Binding ExclusionsText}" Opacity="0.7" HorizontalAlignment="Center"/>
+      <TextBlock Text="{Binding [Status_KillSwitchReconnecting], Source={x:Static loc:Localizer.Instance}}"
+                 Foreground="#F59E0B" TextWrapping="Wrap" MaxWidth="480" TextAlignment="Center"
+                 HorizontalAlignment="Center" IsVisible="{Binding KillSwitchReconnecting}"/>
       <TextBlock Text="{Binding CliWarningsText}" Foreground="#F59E0B" TextWrapping="Wrap" MaxWidth="480"
                  TextAlignment="Center" HorizontalAlignment="Center" IsVisible="{Binding HasCliWarnings}"/>
       <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">

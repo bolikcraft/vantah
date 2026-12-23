@@ -130,6 +130,24 @@ public class TranslatedTextFitsTests
             statusStore.Set(s => s with { Connection = ConnectionState.CliMissing, LocationDisplay = null, Mode = null });
             CheckView("Статус (CliMissing)", statusView);
 
+            // Строка о переподключении и предупреждения CLI переносятся, поэтому обрезки тут не
+            // будет: меряем нижний край.
+            statusStore.Set(s => s with
+            {
+                Connection = ConnectionState.Disconnected,
+                LocationDisplay = null,
+                Mode = null,
+                KillSwitchReconnecting = true,
+                CliWarnings =
+                [
+                    "System DNS could not be configured. DNS queries may bypass the VPN tunnel",
+                    "second",
+                ],
+            });
+            CheckView("Статус (переподключение)", statusView);
+            failures.AddRange(BelowTheBottom(host).Select(t =>
+                $"{code} / Статус (переподключение): «{t}» ниже края окна"));
+
             var (locations, locationsStore) = LocationsVm();
             await locations.LoadTask;
             // Одна локация подключена: только у неё кнопка строки показывает «Отключить»
@@ -151,7 +169,21 @@ public class TranslatedTextFitsTests
             await config.LoadTask;
             Dispatcher.UIThread.RunJobs();
             Assert.True(config.IsLoaded);
-            CheckView("Настройки", new ConfigView { DataContext = config });
+            var configView = new ConfigView { DataContext = config };
+            CheckView("Настройки", configView);
+
+            // Подсказка kill switch — всплывающая, в раскладку окна не входит: меряем копию её
+            // текста с теми же свойствами.
+            var help = configView.GetVisualDescendants().OfType<Control>()
+                .Select(ToolTip.GetTip).OfType<TextBlock>()
+                .Single(t => t.Text == Localizer.Instance[LocKeys.Settings_KillSwitchHelp]);
+            host.Content = new Border { Width = 320, Child = new TextBlock
+            {
+                Text = help.Text, TextWrapping = help.TextWrapping, MaxWidth = help.MaxWidth,
+            } };
+            Check("Подсказка kill switch", host);
+            failures.AddRange(BelowTheBottom(host).Select(t =>
+                $"{code} / Подсказка kill switch: «{t}» ниже края окна"));
 
             var license = LicenseVm();
             await license.LoadTask;
