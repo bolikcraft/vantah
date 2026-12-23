@@ -5,7 +5,7 @@ using Vantah.Core.Vpn; // VpnCommandException
 
 namespace Vantah.Core.Exclusions;
 
-public sealed class ExclusionsService(ICliRunner cli, ExclusionsStore store) : IExclusionsService
+public sealed class ExclusionsService(ICliRunner cli) : IExclusionsService
 {
     private static readonly TimeSpan QuickTimeout = TimeSpan.FromSeconds(15);
 
@@ -30,20 +30,9 @@ public sealed class ExclusionsService(ICliRunner cli, ExclusionsStore store) : I
         if (!r.Ok) throw new VpnCommandException(AppError.FromCli(r, new AppError(AppErrorCode.RemoveDomainFailed, domain)));
     }
 
-    public async Task SetModeAsync(SiteExclusionMode from, SiteExclusionMode to,
-        IReadOnlyList<string> currentDomains, CancellationToken ct = default)
+    public async Task SetModeAsync(SiteExclusionMode to, CancellationToken ct = default)
     {
-        // 1) сохранить домены прежнего режима в его файл
-        store.Save(from, currentDomains);
-
-        // 2) переключить режим в CLI
         var r = await cli.RunAsync(["site-exclusions", "mode", to.ToCliArg()], QuickTimeout, ct);
         if (!r.Ok) throw new VpnCommandException(AppError.FromCli(r, new AppError(AppErrorCode.ModeSwitchFailed, to.ToCliArg())));
-
-        // 3) переприменить домены целевого режима из его файла.
-        // NB: цикл НЕ атомарен — если add упадёт на середине, CLI останется в целевом
-        // режиме с частичным списком; восстановимо, т.к. все домены сохранены в файле.
-        foreach (var domain in store.Load(to))
-            await AddAsync(domain, ct);
     }
 }

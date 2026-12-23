@@ -33,14 +33,12 @@ public class DomainsViewModelAddValidationTests
         public Task RemoveAsync(string domain, CancellationToken ct = default) =>
             RemoveThrows is null ? Task.CompletedTask : Task.FromException(RemoveThrows);
 
-        public Task SetModeAsync(SiteExclusionMode from, SiteExclusionMode to,
-            IReadOnlyList<string> currentDomains, CancellationToken ct = default) => Task.CompletedTask;
+        public Task SetModeAsync(SiteExclusionMode to, CancellationToken ct = default) => Task.CompletedTask;
     }
 
     private static (DomainsViewModel Vm, RecordingExclusions Service) MakeVm(string[]? domains = null)
     {
-        var dir = Path.Combine(Path.GetTempPath(), "vantah-tests", Guid.NewGuid().ToString("N"));
-        var store = new ExclusionsStore(Path.Combine(dir, "site-exclusions"));
+        var store = new ExclusionsStore();
         var service = new RecordingExclusions(
             new ExclusionsSnapshot(SiteExclusionMode.General, domains ?? []));
         return (new DomainsViewModel(service, store, new AppStateStore()), service);

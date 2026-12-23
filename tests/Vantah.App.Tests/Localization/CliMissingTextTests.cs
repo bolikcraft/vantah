@@ -99,10 +99,9 @@ public class CliMissingTextTests
                 new ConnectionHistoryStore(Path.Combine(dir, "connections-history")),
                 new ActiveSessionStore(Path.Combine(dir, "connection-active"))),
             new IpVersionStore(Path.Combine(dir, "ip-version")), new FakeAuthService());
-        var exclusionsStore = new ExclusionsStore(Path.Combine(dir, "site-exclusions"));
 
         var locations = new LocationsViewModel(vpn, coord, new FavoritesStore(Path.Combine(dir, "favorites")), store);
-        var domains = new DomainsViewModel(new ExclusionsService(runner, exclusionsStore), exclusionsStore, store);
+        var domains = new DomainsViewModel(new ExclusionsService(runner), new ExclusionsStore(), store);
         var settings = new ConfigViewModel(
             new ConfigService(runner), store, new LanguageStore(Path.Combine(dir, "language")),
             new FakeUpdateChecker(), new FakeLogExporter(), () => Task.FromResult<string?>(null),

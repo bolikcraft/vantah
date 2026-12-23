@@ -185,7 +185,7 @@ public partial class DomainsViewModel : ErrorAwareViewModel, IReloadableSection
         try
         {
             IsBusy = true; ClearError();
-            await _exclusions.SetModeAsync(_mode, target, _all.ToList());
+            await _exclusions.SetModeAsync(target);
             await ReloadAsync();
         }
         catch (Exception ex)

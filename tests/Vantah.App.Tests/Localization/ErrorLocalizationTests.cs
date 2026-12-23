@@ -29,16 +29,14 @@ public class ErrorLocalizationTests
         public Task AddAsync(string domain, CancellationToken ct = default) => Task.CompletedTask;
         public Task RemoveAsync(string domain, CancellationToken ct = default) => Task.CompletedTask;
 
-        public Task SetModeAsync(SiteExclusionMode from, SiteExclusionMode to,
-            IReadOnlyList<string> currentDomains, CancellationToken ct = default) => Task.CompletedTask;
+        public Task SetModeAsync(SiteExclusionMode to, CancellationToken ct = default) => Task.CompletedTask;
     }
 
     [AvaloniaFact]
     public async Task Cli_error_on_screen_follows_language_switch()
     {
-        var dir = Path.Combine(Path.GetTempPath(), "vantah-tests", Guid.NewGuid().ToString("N"));
         var vm = new DomainsViewModel(
-            new FailingExclusions(), new ExclusionsStore(Path.Combine(dir, "site-exclusions")), new AppStateStore());
+            new FailingExclusions(), new ExclusionsStore(), new AppStateStore());
         var window = new Window { Content = new DomainsView { DataContext = vm }, Width = 600, Height = 600 };
         window.Show();
 

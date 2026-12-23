@@ -34,14 +34,12 @@ public class DomainsViewRefreshTests
         public Task AddAsync(string domain, CancellationToken ct = default) => Task.CompletedTask;
         public Task RemoveAsync(string domain, CancellationToken ct = default) => Task.CompletedTask;
 
-        public Task SetModeAsync(SiteExclusionMode from, SiteExclusionMode to,
-            IReadOnlyList<string> currentDomains, CancellationToken ct = default) => Task.CompletedTask;
+        public Task SetModeAsync(SiteExclusionMode to, CancellationToken ct = default) => Task.CompletedTask;
     }
 
     private static DomainsViewModel MakeVm(IExclusionsService exclusions)
     {
-        var dir = Path.Combine(Path.GetTempPath(), "vantah-tests", Guid.NewGuid().ToString("N"));
-        var store = new ExclusionsStore(Path.Combine(dir, "site-exclusions"));
+        var store = new ExclusionsStore();
         return new DomainsViewModel(exclusions, store, new AppStateStore());
     }
 

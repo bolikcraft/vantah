@@ -110,12 +110,11 @@ public class SectionReloadOnConnectTests
 
         public Task AddAsync(string domain, CancellationToken ct = default) => Task.CompletedTask;
         public Task RemoveAsync(string domain, CancellationToken ct = default) => Task.CompletedTask;
-        public Task SetModeAsync(SiteExclusionMode from, SiteExclusionMode to,
-            IReadOnlyList<string> currentDomains, CancellationToken ct = default) => Task.CompletedTask;
+        public Task SetModeAsync(SiteExclusionMode to, CancellationToken ct = default) => Task.CompletedTask;
     }
 
     private static DomainsViewModel NewDomains(IExclusionsService exclusions, AppStateStore store) =>
-        new(exclusions, new ExclusionsStore(Path.Combine(TempDir(), "site-exclusions")), store);
+        new(exclusions, new ExclusionsStore(), store);
 
     [AvaloniaFact]
     public async Task Domains_report_failure_and_reload_on_demand()
@@ -163,8 +162,7 @@ public class SectionReloadOnConnectTests
 
         public Task AddAsync(string domain, CancellationToken ct = default) => Task.CompletedTask;
         public Task RemoveAsync(string domain, CancellationToken ct = default) => Task.CompletedTask;
-        public Task SetModeAsync(SiteExclusionMode from, SiteExclusionMode to,
-            IReadOnlyList<string> currentDomains, CancellationToken ct = default) => Task.CompletedTask;
+        public Task SetModeAsync(SiteExclusionMode to, CancellationToken ct = default) => Task.CompletedTask;
     }
 
     /// <summary>SectionReloader (при подключении VPN) и возврат пользователя на вкладку

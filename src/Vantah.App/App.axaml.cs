@@ -133,7 +133,7 @@ public partial class App : Application
             var coordinator = new VpnCoordinator(vpn, traffic, store, history, ipVersionStore, auth, lastLocationStore, killSwitchStore, _appLog, link: alerts);
             var favorites = new FavoritesStore();
             var exclusionsStore = new ExclusionsStore();
-            var exclusions = new ExclusionsService(runner, exclusionsStore);
+            var exclusions = new ExclusionsService(runner);
             var logReader = new VpnLogReader();
             // Настройки самого adguardvpn-cli (config show / set-*) — не путать с `config` выше,
             // это INI-конфиг Vantah (~/.config/vantah/vantah.conf).

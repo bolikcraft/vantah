@@ -42,13 +42,11 @@ public static class MainWindowFactory
                 new ConnectionHistoryStore(Path.Combine(temp, "history")),
                 new ActiveSessionStore(Path.Combine(temp, "connection-active"))),
             ipVersionStore, auth);
-        var exclusionsStore = new ExclusionsStore(Path.Combine(temp, "site-exclusions"));
-
         var vm = new MainWindowViewModel(
             new StatusViewModel(coordinator, store, new VpnLogReader(Path.Combine(temp, "vpn.log")),
                 new HistoryViewModel(coordinator, store), ipVersionStore),
             new LocationsViewModel(vpn, coordinator, new FavoritesStore(Path.Combine(temp, "favorites.json")), store),
-            new DomainsViewModel(new ExclusionsService(runner, exclusionsStore), exclusionsStore, store),
+            new DomainsViewModel(new ExclusionsService(runner), new ExclusionsStore(), store),
             new LicenseViewModel(vpn, auth, coordinator), new AboutViewModel(vpn), new ProcessesViewModel(new StubMonitor()),
             new ConfigViewModel(new FakeConfigService(), store, new LanguageStore(Path.Combine(temp, "language")),
                 new FakeUpdateChecker(), new FakeLogExporter(), () => Task.FromResult<string?>(null)),

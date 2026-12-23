@@ -47,8 +47,6 @@ public class MainWindowTests
             ipVersionStore,
             auth);
 
-        var exclusionsStore = new ExclusionsStore(Path.Combine(temp, "site-exclusions"));
-
         return new MainWindowViewModel(
             new StatusViewModel(
                 coordinator,
@@ -57,7 +55,7 @@ public class MainWindowTests
                 new HistoryViewModel(coordinator, store),
                 ipVersionStore),
             new LocationsViewModel(vpn, coordinator, new FavoritesStore(Path.Combine(temp, "favorites.json")), store),
-            new DomainsViewModel(new ExclusionsService(runner, exclusionsStore), exclusionsStore, store),
+            new DomainsViewModel(new ExclusionsService(runner), new ExclusionsStore(), store),
             new LicenseViewModel(vpn, auth, coordinator),
             new AboutViewModel(vpn),
             new ProcessesViewModel(new StubMonitor()),

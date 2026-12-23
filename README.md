@@ -149,7 +149,7 @@ paths; `XDG_CONFIG_HOME` and `XDG_DATA_HOME` move the two roots.
 | Path | Content |
 | --- | --- |
 | `~/.config/vantah/vantah.conf` | The optional INI file with the CLI command and the kill command — see [Configuration and trust model](#configuration-and-trust-model). |
-| `~/.config/vantah/` | The Vantah settings, one small file for each: `language`, `favorites.json`, `autoconnect`, `last-location`, `ip-version`, `killswitch`, `logging`, `notifications`, `window-opacity`, `appupdate.json`, and the `site-exclusions/` copies of the domain lists. |
+| `~/.config/vantah/` | The Vantah settings, one small file for each: `language`, `favorites.json`, `autoconnect`, `last-location`, `ip-version`, `killswitch`, `logging`, `notifications`, `window-opacity`, `appupdate.json`. |
 | `~/.config/autostart/vantah.desktop` | The autostart entry. Vantah writes this file when you switch autostart on, and deletes it when you switch autostart off. |
 | `~/.local/share/vantah/app.log` | The Vantah log. It is off by default. |
 | `~/.local/share/vantah/connections-history` | The connection history that the Status tab shows. |
