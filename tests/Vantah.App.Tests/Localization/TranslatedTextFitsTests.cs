@@ -177,13 +177,15 @@ public class TranslatedTextFitsTests
             var help = configView.GetVisualDescendants().OfType<Control>()
                 .Select(ToolTip.GetTip).OfType<TextBlock>()
                 .Single(t => t.Text == Localizer.Instance[LocKeys.Settings_KillSwitchHelp]);
-            host.Content = new Border { Width = 320, Child = new TextBlock
-            {
-                Text = help.Text, TextWrapping = help.TextWrapping, MaxWidth = help.MaxWidth,
-            } };
-            Check("Подсказка kill switch", host);
-            failures.AddRange(BelowTheBottom(host).Select(t =>
-                $"{code} / Подсказка kill switch: «{t}» ниже края окна"));
+            // Подсказка показывается всплывающим окном шириной до 320 px. Текст, который шире,
+            // обязан в этой рамке переноситься: без переноса MaxWidth обрежет его до одной строки.
+            var natural = new TextBlock { Text = help.Text, TextWrapping = help.TextWrapping };
+            natural.Measure(Size.Infinity);
+            var oneLine = natural.DesiredSize;
+            natural.Measure(new Size(320, double.PositiveInfinity));
+            if (oneLine.Width > 320.5 && natural.DesiredSize.Height < oneLine.Height * 1.5)
+                failures.Add(
+                    $"{code} / Подсказка kill switch: «{help.Text}» не переносится в 320 px");
 
             var license = LicenseVm();
             await license.LoadTask;
