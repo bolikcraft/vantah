@@ -140,6 +140,9 @@
   <data name="Status_CliMissingInstall" xml:space="preserve">
     <value>Installationsanleitung</value>
   </data>
+  <data name="Status_KillSwitchReconnecting" xml:space="preserve">
+    <value>Der Tunnel hat angehalten. Kill switch verbindet ihn neu.</value>
+  </data>
   <data name="Status_Checking" xml:space="preserve">
     <value>Verbindungsstatus wird geprüft…</value>
   </data>
@@ -634,7 +637,7 @@
     <value>{0} Min.</value>
   </data>
   <data name="Settings_KillSwitchHelp" xml:space="preserve">
-    <value>Bei Verbindungsabbruch verbindet sich das VPN automatisch neu (Flag --boot). Der Datenverkehr wird nicht blockiert: zwischen Abbruch und Neuverbindung ist ein kurzes Leck möglich. Wird bei der nächsten Verbindung wirksam.</value>
+    <value>Bei Verbindungsabbruch verbindet sich das VPN automatisch neu (Flag --boot). Wenn der CLI-Prozess selbst stoppt, verbindet Vantah ebenfalls neu. Der Datenverkehr wird nicht blockiert: zwischen Abbruch und Neuverbindung ist ein kurzes Leck möglich. Wird bei der nächsten Verbindung wirksam.</value>
   </data>
   <data name="Settings_ExclusionsDetectionSection" xml:space="preserve">
     <value>Website-Erkennung für Ausnahmen</value>

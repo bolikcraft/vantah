@@ -140,6 +140,9 @@
   <data name="Status_CliMissingInstall" xml:space="preserve">
     <value>Cómo instalarlo</value>
   </data>
+  <data name="Status_KillSwitchReconnecting" xml:space="preserve">
+    <value>El túnel se ha detenido. Kill switch lo reconectará.</value>
+  </data>
   <data name="Status_Checking" xml:space="preserve">
     <value>Comprobando el estado de la conexión…</value>
   </data>
@@ -634,7 +637,7 @@
     <value>{0} min</value>
   </data>
   <data name="Settings_KillSwitchHelp" xml:space="preserve">
-    <value>Si el VPN se cae, la conexión se restablece automáticamente (opción --boot). No bloquea el tráfico: entre la caída y la reconexión es posible una breve fuga. Se aplica en la próxima conexión.</value>
+    <value>Si el VPN se cae, la conexión se restablece automáticamente (opción --boot). Si el proceso de la CLI se detiene por sí solo, Vantah también se reconecta. No bloquea el tráfico: entre la caída y la reconexión es posible una breve fuga. Se aplica en la próxima conexión.</value>
   </data>
   <data name="Settings_ExclusionsDetectionSection" xml:space="preserve">
     <value>Detección de sitios para exclusiones</value>

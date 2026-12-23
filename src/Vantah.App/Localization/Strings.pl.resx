@@ -140,6 +140,9 @@
   <data name="Status_CliMissingInstall" xml:space="preserve">
     <value>Jak zainstalować</value>
   </data>
+  <data name="Status_KillSwitchReconnecting" xml:space="preserve">
+    <value>Tunel się zatrzymał. Kill switch połączy go ponownie.</value>
+  </data>
   <data name="Status_Checking" xml:space="preserve">
     <value>Sprawdzanie stanu połączenia…</value>
   </data>
@@ -634,7 +637,7 @@
     <value>{0} min</value>
   </data>
   <data name="Settings_KillSwitchHelp" xml:space="preserve">
-    <value>Po zerwaniu połączenia VPN łączy się ponownie automatycznie (flaga --boot). Nie blokuje ruchu: między zerwaniem a ponownym połączeniem możliwy jest krótki wyciek. Działa przy następnym połączeniu.</value>
+    <value>Po zerwaniu połączenia VPN łączy się ponownie automatycznie (flaga --boot). Jeśli proces CLI sam się zatrzyma, Vantah również połączy się ponownie. Nie blokuje ruchu: między zerwaniem a ponownym połączeniem możliwy jest krótki wyciek. Działa przy następnym połączeniu.</value>
   </data>
   <data name="Settings_ExclusionsDetectionSection" xml:space="preserve">
     <value>Wykrywanie stron dla wykluczeń</value>

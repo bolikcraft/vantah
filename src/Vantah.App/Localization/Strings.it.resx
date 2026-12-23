@@ -140,6 +140,9 @@
   <data name="Status_CliMissingInstall" xml:space="preserve">
     <value>Come installarlo</value>
   </data>
+  <data name="Status_KillSwitchReconnecting" xml:space="preserve">
+    <value>Il tunnel si è fermato. Kill switch lo riconnetterà.</value>
+  </data>
   <data name="Status_Checking" xml:space="preserve">
     <value>Verifica dello stato della connessione…</value>
   </data>
@@ -634,7 +637,7 @@
     <value>{0} min</value>
   </data>
   <data name="Settings_KillSwitchHelp" xml:space="preserve">
-    <value>Se la VPN cade, la connessione si ristabilisce automaticamente (flag --boot). Non blocca il traffico: tra la caduta e la riconnessione è possibile una breve perdita. Si applica alla prossima connessione.</value>
+    <value>Se la VPN cade, la connessione si ristabilisce automaticamente (flag --boot). Se il processo CLI si arresta da solo, Vantah si riconnette comunque. Non blocca il traffico: tra la caduta e la riconnessione è possibile una breve perdita. Si applica alla prossima connessione.</value>
   </data>
   <data name="Settings_ExclusionsDetectionSection" xml:space="preserve">
     <value>Rilevamento dei siti per le esclusioni</value>

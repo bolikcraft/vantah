@@ -140,6 +140,9 @@
   <data name="Status_CliMissingInstall" xml:space="preserve">
     <value>Cara memasang</value>
   </data>
+  <data name="Status_KillSwitchReconnecting" xml:space="preserve">
+    <value>Tunnel telah berhenti. Kill switch akan menyambungnya kembali.</value>
+  </data>
   <data name="Status_Checking" xml:space="preserve">
     <value>Memeriksa status koneksi…</value>
   </data>
@@ -634,7 +637,7 @@
     <value>{0} mnt</value>
   </data>
   <data name="Settings_KillSwitchHelp" xml:space="preserve">
-    <value>Jika VPN terputus, koneksi tersambung kembali secara otomatis (flag --boot). Ini tidak memblokir lalu lintas: kebocoran singkat mungkin terjadi antara putus dan sambung ulang. Berlaku pada koneksi berikutnya.</value>
+    <value>Jika VPN terputus, koneksi tersambung kembali secara otomatis (flag --boot). Jika proses CLI itu sendiri berhenti, Vantah juga menyambung ulang. Ini tidak memblokir lalu lintas: kebocoran singkat mungkin terjadi antara putus dan sambung ulang. Berlaku pada koneksi berikutnya.</value>
   </data>
   <data name="Settings_ExclusionsDetectionSection" xml:space="preserve">
     <value>Deteksi situs untuk pengecualian</value>

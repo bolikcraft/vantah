@@ -44,6 +44,7 @@ public static class LocKeys
     public const string Status_CliMissing = "Status_CliMissing";
     public const string Status_CliMissingHint = "Status_CliMissingHint";
     public const string Status_CliMissingInstall = "Status_CliMissingInstall";
+    public const string Status_KillSwitchReconnecting = "Status_KillSwitchReconnecting";
     public const string Status_Checking = "Status_Checking";
     public const string Status_SpeedLabel = "Status_SpeedLabel";
     public const string Status_SessionLabel = "Status_SessionLabel";

@@ -140,6 +140,9 @@
   <data name="Status_CliMissingInstall" xml:space="preserve">
     <value>Как установить</value>
   </data>
+  <data name="Status_KillSwitchReconnecting" xml:space="preserve">
+    <value>Туннель остановился. Kill switch переподключит его сам.</value>
+  </data>
   <data name="Status_Checking" xml:space="preserve">
     <value>Получаем статус подключения…</value>
   </data>
@@ -634,7 +637,7 @@
     <value>{0} мин</value>
   </data>
   <data name="Settings_KillSwitchHelp" xml:space="preserve">
-    <value>При обрыве связи VPN переподключается автоматически (флаг --boot). Это не блокировка трафика: между обрывом и переподключением возможна кратковременная утечка. Настройка применяется при следующем подключении.</value>
+    <value>При обрыве связи VPN переподключается автоматически (флаг --boot). Если процесс CLI остановился, Vantah подключит туннель сам. Это не блокировка трафика: между обрывом и переподключением возможна кратковременная утечка. Настройка применяется при следующем подключении.</value>
   </data>
   <data name="Settings_ExclusionsDetectionSection" xml:space="preserve">
     <value>Распознавание сайтов для исключений</value>
