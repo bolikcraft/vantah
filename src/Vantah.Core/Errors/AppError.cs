@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Vantah.Core.Cli;
 
 namespace Vantah.Core.Errors;
@@ -33,7 +34,7 @@ public enum AppErrorCode
 }
 
 /// <summary>Причина сбоя: код + подстановка (команда, домен, вывод CLI) для сообщения в UI.</summary>
-public sealed record AppError(AppErrorCode Code, string Argument = "")
+public sealed partial record AppError(AppErrorCode Code, string Argument = "")
 {
     /// <summary>Сообщение самого CLI — единственный случай, когда текст задаётся ядром дословно.</summary>
     public static AppError Cli(string text) => new(AppErrorCode.CliOutput, text.Trim());
@@ -44,8 +45,7 @@ public sealed record AppError(AppErrorCode Code, string Argument = "")
     /// </summary>
     public static AppError FromCli(CliResult r, string command)
     {
-        var text = new[] { r.Stderr, r.Stdout }.FirstOrDefault(x => !string.IsNullOrWhiteSpace(x));
-        return text is null ? new AppError(AppErrorCode.CommandFailed, command) : Cli(text);
+        return FromCli(r, new AppError(AppErrorCode.CommandFailed, command));
     }
 
     /// <summary>
@@ -54,8 +54,20 @@ public sealed record AppError(AppErrorCode Code, string Argument = "")
     /// </summary>
     public static AppError FromCli(CliResult r, AppError fallback)
     {
-        var text = new[] { r.Stderr, r.Stdout }.FirstOrDefault(x => !string.IsNullOrWhiteSpace(x));
+        var text = OutputWithoutNotice(r);
         return text is null ? fallback : Cli(text);
+    }
+
+    [GeneratedRegex(@"^(>?\s*(AdGuard VPN \S+ is now available|You can update to the latest version by running .*)\s*)$",
+        RegexOptions.IgnoreCase | RegexOptions.Multiline)]
+    private static partial Regex UpdateNoticeLine();
+
+    // CLI печатает уведомление об обновлении в stderr даже при сбое команды, а причину —
+    // в stdout. Причина важнее: убираем строки уведомления, а без причины показываем его.
+    private static string? OutputWithoutNotice(CliResult r)
+    {
+        var stderr = UpdateNoticeLine().Replace(r.Stderr, "").Trim();
+        return new[] { stderr, r.Stdout, r.Stderr }.FirstOrDefault(x => !string.IsNullOrWhiteSpace(x));
     }
 
     /// <summary>
