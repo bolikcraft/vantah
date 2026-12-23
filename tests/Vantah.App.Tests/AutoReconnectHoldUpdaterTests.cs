@@ -1,6 +1,5 @@
 using Vantah.App.Services;
 using Vantah.Core.Update;
-using Vantah.Core.Vpn;
 using Xunit;
 using static Vantah.App.Tests.AutoReconnectTestRig;
 

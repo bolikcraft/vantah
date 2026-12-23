@@ -235,7 +235,7 @@ internal sealed class FakeLinkVpnService(VpnStatus status) : IVpnService
     public VpnStatus Status { get; set; } = status;
     public bool Fail { get; set; }
 
-    /// <summary>CLI не находится: опрос и команды бросают <see cref="CliMissingException"/>.</summary>
+    /// <summary>CLI не находится: опрос бросает <see cref="CliMissingException"/>.</summary>
     public bool Missing { get; set; }
 
     /// <summary>Задержка ответа `status` — ею воспроизводим подвисший опрос.</summary>
