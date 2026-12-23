@@ -33,4 +33,18 @@ public class ConfigViewModelUpdateInstallTests
         Assert.Equal(1, updater.Calls);
         Assert.False(vm.IsUpdateAvailable);       // баннер спрятан
     }
+
+    [AvaloniaFact]
+    public async Task Failed_install_keeps_the_banner_and_shows_cli_output()
+    {
+        var updater = new FakeCliUpdater(new UpdateResult(UpdateOutcome.Failed, "Unable to check for updates"));
+        var vm = Vm(updater);
+        await vm.UpdateCheckTask;
+
+        await vm.InstallUpdateCommand.ExecuteAsync(null);
+
+        Assert.Equal(1, updater.Calls);
+        Assert.True(vm.IsUpdateAvailable);
+        Assert.Contains("Unable to check for updates", vm.Error);
+    }
 }

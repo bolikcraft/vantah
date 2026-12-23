@@ -253,4 +253,19 @@ public sealed class CliUpdateMonitorTests : IDisposable
         Assert.Contains(changes, c => c.Property == nameof(CliUpdateBannerViewModel.IsVisible));
         Assert.All(changes, c => Assert.True(c.OnUiThread, $"{c.Property} изменено не на UI-потоке"));
     }
+
+    [AvaloniaFact]
+    public async Task Failed_check_keeps_the_shown_banner()
+    {
+        var rig = Build(new ScriptedChecker(() => Outdated("2.3.1"), Throws()));
+
+        _ = rig.Monitor.Start(_stop.Token);
+        var sleep = await rig.Time.NextSleepAsync();
+        rig.Time.Wake(sleep);
+        await rig.Time.NextSleepAsync();
+
+        Assert.Equal(2, rig.Checker.Calls);
+        Assert.True(rig.Banner.IsVisible);
+        Assert.Contains("2.3.1", rig.Banner.Text);
+    }
 }

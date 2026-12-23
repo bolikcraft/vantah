@@ -1,6 +1,8 @@
 using Vantah.Core.Cli;
+using Vantah.Core.Errors;
 using Vantah.Core.Tests.Fakes;
 using Vantah.Core.Update;
+using Vantah.Core.Vpn;
 using Xunit;
 
 public class UpdateCheckerTests
@@ -18,13 +20,24 @@ public class UpdateCheckerTests
     }
 
     [Fact]
-    public async Task Failed_check_is_treated_as_latest()
+    public async Task Nonzero_exit_throws_the_cli_error()
     {
         var cli = new FakeCliRunner().Enqueue(new CliResult(1, "", "network error"));
-        var checker = new UpdateChecker(cli);
 
-        var s = await checker.CheckAsync();
+        var ex = await Assert.ThrowsAsync<VpnCommandException>(() => new UpdateChecker(cli).CheckAsync());
 
-        Assert.True(s.IsLatest);
+        Assert.Contains("network error", ex.Message);
+    }
+
+    [Fact]
+    public async Task Exit_17_unable_to_check_throws_the_cli_error()
+    {
+        var cli = new FakeCliRunner().Enqueue(new CliResult(17, "", "Unable to check for updates"));
+
+        var ex = await Assert.ThrowsAsync<VpnCommandException>(() => new UpdateChecker(cli).CheckAsync());
+
+        Assert.Contains("Unable to check for updates", ex.Message);
+        Assert.Equal(AppErrorCode.CliOutput, ex.Error.Code);
+        Assert.Equal("Unable to check for updates", ex.Error.Argument);
     }
 }

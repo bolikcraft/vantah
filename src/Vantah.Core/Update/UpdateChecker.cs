@@ -1,8 +1,14 @@
 using Vantah.Core.Cli;
+using Vantah.Core.Errors;
+using Vantah.Core.Vpn;
 
 namespace Vantah.Core.Update;
 
-/// <summary>Проверяет обновление CLI через <c>check-update</c>. Установку НЕ делает.</summary>
+/// <summary>
+/// Проверяет обновление CLI через <c>check-update</c>. Установку НЕ делает.
+/// Ненулевой код возврата бросает <see cref="VpnCommandException"/>: вызывающие оставляют
+/// показ баннера прежним.
+/// </summary>
 public sealed class UpdateChecker(ICliRunner cli) : IUpdateChecker
 {
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(15);
@@ -10,8 +16,7 @@ public sealed class UpdateChecker(ICliRunner cli) : IUpdateChecker
     public async Task<UpdateStatus> CheckAsync(CancellationToken ct = default)
     {
         var r = await cli.RunAsync(["check-update"], Timeout, ct);
-        // Сбой проверки (часто — сеть) не должен рождать ложный алерт: считаем «актуально».
-        if (!r.Ok) return new UpdateStatus(IsLatest: true, LatestVersion: null);
+        if (!r.Ok) throw new VpnCommandException(AppError.FromCli(r, "check-update"));
         return UpdateCheckParser.Parse(r.Stdout);
     }
 }
