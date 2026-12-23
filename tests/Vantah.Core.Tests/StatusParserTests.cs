@@ -276,5 +276,10 @@ public class StatusParserTests
         Assert.Empty(StatusParser.Parse("VPN is starting").Warnings);
         Assert.Empty(StatusParser.Parse(File.ReadAllText("fixtures/status-connected.txt")).Warnings);
         Assert.Empty(VpnStatus.Disconnected.Warnings);
+
+        // Равенство записей держится на общем пустом экземпляре списка.
+        Assert.Same(Array.Empty<string>(), StatusParser.Parse("VPN is disconnected").Warnings);
+        Assert.Equal(VpnStatus.Disconnected, StatusParser.Parse("VPN is disconnected"));
+        Assert.Equal(VpnStatus.Starting, StatusParser.Parse("VPN is starting"));
     }
 }
