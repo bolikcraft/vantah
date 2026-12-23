@@ -25,9 +25,11 @@ public sealed class VpnCoordinator(
     KillSwitchStore? killSwitch = null,
     IAppLog? log = null,
     TimeSpan? loginProbePeriod = null,
-    ILinkObserver? link = null)
+    ILinkObserver? link = null,
+    TimeProvider? time = null)
 {
     private readonly IAppLog _log = log ?? NullAppLog.Instance;
+    private readonly TimeProvider _time = time ?? TimeProvider.System;
 
     private DateTime _lastPollUtc = DateTime.UtcNow;
     // _opGate сериализует операции; _operationInFlight гейтит опрос — самодостаточен,
@@ -47,6 +49,15 @@ public sealed class VpnCoordinator(
     private DateTime _lastLoginProbeUtc = DateTime.UtcNow;
     private int _loginProbeInFlight;
     private volatile IReadOnlyList<Location> _knownLocations = Array.Empty<Location>();
+
+    // Переподключение по kill switch: туннель видели подключённым, а потом CLI ответил
+    // «отключено» без команды пользователя.
+    private volatile bool _tunnelWanted;
+    private string? _lastConnectedLocation;
+    private int _autoReconnectAttempts;
+    private DateTime? _tunnelLostAt;
+    private DateTime _nextAutoReconnectAt;
+    private int _autoReconnectHolds;
 
     /// <summary>Список известных локаций для обогащения истории Country/Ping (город → страна/пинг).</summary>
     public void UpdateKnownLocations(IReadOnlyList<Location> locations) => _knownLocations = locations;
@@ -102,6 +113,7 @@ public sealed class VpnCoordinator(
             else
                 ProbeLoginInBackground(ct);
 
+            var reconnectDue = false;
             try
             {
                 var status = await vpn.GetStatusAsync(ct);
@@ -121,6 +133,10 @@ public sealed class VpnCoordinator(
                 else
                     traffic.Reset();
 
+                // Ответ мог прийти раньше команды пользователя: пока она в полёте, потерю не считаем.
+                var flag = _operationInFlight ? store.Current.KillSwitchReconnecting
+                    : TrackTunnel(status, out reconnectDue);
+
                 if (status.Phase is VpnPhase.Starting or VpnPhase.Reconnecting)
                 {
                     // Туннель поднимается либо kill switch его восстанавливает: показываем
@@ -138,6 +154,7 @@ public sealed class VpnCoordinator(
                         Traffic = null,
                         CliWarnings = status.Warnings,
                         Error = null,
+                        KillSwitchReconnecting = flag,
                     }, "опрос");
                     return;
                 }
@@ -154,6 +171,7 @@ public sealed class VpnCoordinator(
                     Traffic = sample,
                     CliWarnings = status.Warnings,
                     Error = null,
+                    KillSwitchReconnecting = flag,
                 }, "опрос");
             }
             catch (Exception ex)
@@ -186,6 +204,9 @@ public sealed class VpnCoordinator(
                         + $" состояние оставлено прежним: {reason}");
                 }
             }
+
+            // Молчание опроса потерей не считается: состояние туннеля в этот момент неизвестно.
+            if (reconnectDue) await AutoReconnectAsync(ct);
         }
         finally
         {
@@ -193,7 +214,12 @@ public sealed class VpnCoordinator(
         }
     }
 
-    public async Task ConnectAsync(string? location, bool fastest, CancellationToken ct = default)
+    public Task ConnectAsync(string? location, bool fastest, CancellationToken ct = default) =>
+        ConnectCoreAsync(location, fastest, userInitiated: true, "connect", ct);
+
+    // source — «connect» для кнопки, «kill switch» для самостоятельной попытки.
+    private async Task ConnectCoreAsync(string? location, bool fastest, bool userInitiated, string source,
+        CancellationToken ct)
     {
         // Семафор сериализует connect/disconnect: два быстрых клика не запустят
         // две параллельные операции CLI, второй вызов дождётся завершения первого.
@@ -201,8 +227,13 @@ public sealed class VpnCoordinator(
         try
         {
             _operationInFlight = true;
-            link?.Observe(LinkEvent.UserConnect);
-            SetState(s => s with { Connection = ConnectionState.Connecting, Error = null }, "connect");
+            if (userInitiated) link?.Observe(LinkEvent.UserConnect);
+            SetState(s => s with
+            {
+                Connection = ConnectionState.Connecting,
+                Error = null,
+                KillSwitchReconnecting = userInitiated ? false : s.KillSwitchReconnecting,
+            }, source);
             try
             {
                 var status = await vpn.ConnectAsync(
@@ -226,7 +257,7 @@ public sealed class VpnCoordinator(
                         Interface = known ? status.Interface : s.Interface,
                         Traffic = known ? null : s.Traffic,
                         Error = null,
-                    }, "connect");
+                    }, source);
                     return;
                 }
 
@@ -235,13 +266,15 @@ public sealed class VpnCoordinator(
                 {
                     try { lastLocation?.Save(location ?? status.Location); }
                     catch { /* best-effort persist, не роняем состояние подключения */ }
+                    TunnelRestored(status.Location);
                 }
                 SetState(s => s with
                 {
                     Connection = status.IsConnected ? ConnectionState.Connected : ConnectionState.Disconnected,
                     Location = status.Location, LocationDisplay = ResolveLocationDisplay(status),
                     Mode = status.Mode, Interface = status.Interface, Error = null,
-                }, "connect");
+                    KillSwitchReconnecting = status.IsConnected ? false : s.KillSwitchReconnecting,
+                }, source);
             }
             catch (OperationCanceledException)
             {
@@ -251,8 +284,8 @@ public sealed class VpnCoordinator(
             }
             catch (Exception ex)
             {
-                _log.Write($"connect не удался: {OneLine(ex.Message)}");
-                SetFailure(AppError.From(ex), "connect");
+                _log.Write($"{source} не удался: {OneLine(ex.Message)}");
+                SetFailure(AppError.From(ex), source);
             }
         }
         finally
@@ -269,6 +302,9 @@ public sealed class VpnCoordinator(
         try
         {
             _operationInFlight = true;
+            _tunnelWanted = false;
+            _autoReconnectAttempts = 0;
+            _tunnelLostAt = null;
             link?.Observe(LinkEvent.UserDisconnect);
             SetState(s => s with { Connection = ConnectionState.Disconnecting, Error = null }, "disconnect");
             try
@@ -321,7 +357,95 @@ public sealed class VpnCoordinator(
     {
         Location = null, LocationDisplay = null, Mode = null, Interface = null, Traffic = null,
         CliWarnings = Array.Empty<string>(),
+        KillSwitchReconnecting = false,
     };
+
+    // Обновление CLI перезапускает демон CLI: новые попытки на это время запрещены.
+    public IDisposable HoldAutoReconnect()
+    {
+        Interlocked.Increment(ref _autoReconnectHolds);
+        return new AutoReconnectHold(this);
+    }
+
+    private sealed class AutoReconnectHold(VpnCoordinator owner) : IDisposable
+    {
+        private int _disposed;
+
+        public void Dispose()
+        {
+            if (Interlocked.Exchange(ref _disposed, 1) == 1) return;
+            Interlocked.Decrement(ref owner._autoReconnectHolds);
+        }
+    }
+
+    // Ждёт окончания команды пользователя или попытки переподключения.
+    public async Task WaitUntilIdleAsync(CancellationToken ct = default)
+    {
+        await _opGate.WaitAsync(ct);
+        _opGate.Release();
+    }
+
+    private static TimeSpan ReconnectPause(int attempt) => attempt switch
+    {
+        1 => TimeSpan.FromSeconds(5),
+        2 => TimeSpan.FromSeconds(15),
+        3 => TimeSpan.FromSeconds(30),
+        _ => TimeSpan.FromSeconds(60),
+    };
+
+    private void TunnelRestored(string? location)
+    {
+        _tunnelWanted = true;
+        _lastConnectedLocation = location;
+        _autoReconnectAttempts = 0;
+        _tunnelLostAt = null;
+    }
+
+    // Возвращает значение флага переподключения после ответа `status`.
+    private bool TrackTunnel(VpnStatus status, out bool reconnectDue)
+    {
+        reconnectDue = false;
+        if (status.IsConnected)
+        {
+            TunnelRestored(status.Location);
+            return false;
+        }
+        if (status.Phase is VpnPhase.Starting or VpnPhase.Reconnecting)
+            return store.Current.KillSwitchReconnecting;
+
+        if (!_tunnelWanted) return false;
+        if (!(killSwitch?.Load() ?? false) || store.Current.LoginState == LoginState.LoggedOut)
+        {
+            _tunnelWanted = false;
+            _autoReconnectAttempts = 0;
+            _tunnelLostAt = null;
+            _log.Write("kill switch: туннель остановился, kill switch выключен или выполнен выход — не переподключаем");
+            return false;
+        }
+
+        var now = _time.GetUtcNow().UtcDateTime;
+        // До первой попытки ждём 5 с: за это время демон успевает поднять туннель сам.
+        if (_tunnelLostAt is null)
+        {
+            _tunnelLostAt = now;
+            _nextAutoReconnectAt = now + ReconnectPause(1);
+        }
+        // Момент потери уже запомнен: после освобождения попытка идёт на первом же опросе.
+        if (_autoReconnectHolds > 0) return true;
+        reconnectDue = now >= _nextAutoReconnectAt;
+        return true;
+    }
+
+    private Task AutoReconnectAsync(CancellationToken ct)
+    {
+        var attempts = ++_autoReconnectAttempts;
+        _nextAutoReconnectAt = _time.GetUtcNow().UtcDateTime + ReconnectPause(attempts);
+        var location = _lastConnectedLocation;
+        if (string.IsNullOrWhiteSpace(location)) location = lastLocation?.Load();
+        _log.Write($"kill switch: туннель остановился без команды пользователя, попытка {attempts}: {location}");
+        // Попытка не шлёт UserConnect: уведомления об обрыве и восстановлении самостоятельные.
+        return ConnectCoreAsync(location, fastest: false, userInitiated: false, "kill switch", ct);
+    }
 
     // Затянувшееся молчание CLI — тоже обрыв: при потере связи с kill switch `status` уходит
     // в recovery и висит до таймаута, поэтому самый частый разрыв не даёт ни одного ответа.

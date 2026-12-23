@@ -17,6 +17,7 @@ public sealed record AppSnapshot
     public string? LocationDisplay { get; init; }              // «Amsterdam, Netherlands» (человекочитаемо)
     public SiteExclusionMode ExclusionsMode { get; init; }     // текущий режим исключений
     public LoginState LoginState { get; init; } = LoginState.Unknown;
+    public bool KillSwitchReconnecting { get; init; }             // туннель потерян, Vantah вернёт его сам
 }
 
 public sealed class AppStateStore
