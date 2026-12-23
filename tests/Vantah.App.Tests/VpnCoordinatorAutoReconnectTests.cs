@@ -1,5 +1,6 @@
 using Vantah.Core.Models;
 using Vantah.Core.Notifications;
+using Vantah.Core.State;
 using Xunit;
 using static Vantah.App.Tests.AutoReconnectTestRig;
 
@@ -320,6 +321,72 @@ public class VpnCoordinatorAutoReconnectTests
         Assert.True(rig.Store.Current.KillSwitchReconnecting);
 
         await rig.Coordinator.ConnectAsync("AMSTERDAM", false, TestContext.Current.CancellationToken);
+
+        Assert.False(rig.Store.Current.KillSwitchReconnecting);
+    }
+    // Обработчик store.Changed блокирует опрос в установке состояния прямо перед попыткой:
+    // так команда пользователя или приостановка попадает в окно между решением и семафором.
+    private static async Task<Task> PollBlockedBeforeTheAttempt(Rig rig, Action whileBlocked)
+    {
+        Advance(rig, 5);
+        var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        void Block(object? _, AppSnapshot s)
+        {
+            if (s.Connection != ConnectionState.Disconnected || !s.KillSwitchReconnecting) return;
+            rig.Store.Changed -= Block;
+            entered.TrySetResult();
+            release.Task.GetAwaiter().GetResult();
+        }
+        rig.Store.Changed += Block;
+        var poll = Task.Run(() => Poll(rig));
+        await entered.Task;
+        whileBlocked();
+        release.TrySetResult();
+        return poll;
+    }
+
+    [Fact]
+    public async Task Disconnect_between_decision_and_semaphore_abandons_the_attempt()
+    {
+        var rig = Make(true);
+        await Lose(rig);
+
+        var poll = await PollBlockedBeforeTheAttempt(rig,
+            () => rig.Coordinator.DisconnectAsync(TestContext.Current.CancellationToken).GetAwaiter().GetResult());
+        await poll;
+
+        Assert.Empty(rig.Vpn.Connects);
+        Assert.False(rig.Store.Current.KillSwitchReconnecting);
+        Assert.DoesNotContain(KillSwitchLines(rig), l => l.Contains("попытка", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task Hold_between_decision_and_semaphore_abandons_the_attempt()
+    {
+        var rig = Make(true);
+        await Lose(rig);
+        IDisposable? hold = null;
+
+        var poll = await PollBlockedBeforeTheAttempt(rig, () => hold = rig.Coordinator.HoldAutoReconnect());
+        await poll;
+
+        Assert.Empty(rig.Vpn.Connects);
+        Assert.DoesNotContain(KillSwitchLines(rig), l => l.Contains("попытка", StringComparison.Ordinal));
+        hold?.Dispose();
+    }
+
+    [Fact]
+    public async Task Starting_answer_with_kill_switch_off_clears_the_flag()
+    {
+        var rig = Make(true);
+        await Lose(rig);
+        Advance(rig, 5);
+        await Poll(rig);
+        rig.KillSwitch.Save(false);
+        rig.Vpn.Status = VpnStatus.Starting;
+
+        await Poll(rig);
 
         Assert.False(rig.Store.Current.KillSwitchReconnecting);
     }

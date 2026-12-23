@@ -219,15 +219,19 @@ public sealed class VpnCoordinator(
 
     // source — «connect» для кнопки, «kill switch» для самостоятельной попытки.
     private async Task ConnectCoreAsync(string? location, bool fastest, bool userInitiated, string source,
-        CancellationToken ct)
+        CancellationToken ct, Action? onAttemptStarted = null)
     {
         // Семафор сериализует connect/disconnect: два быстрых клика не запустят
         // две параллельные операции CLI, второй вызов дождётся завершения первого.
         await _opGate.WaitAsync(ct);
         try
         {
+            // Между решением опроса и семафором пользователь мог отключить VPN или начаться
+            // обновление CLI: такая попытка не вызывается и не считается.
+            if (!userInitiated && (!_tunnelWanted || _autoReconnectHolds > 0)) return;
             _operationInFlight = true;
             if (userInitiated) link?.Observe(LinkEvent.UserConnect);
+            if (onAttemptStarted is not null) onAttemptStarted();
             SetState(s => s with
             {
                 Connection = ConnectionState.Connecting,
@@ -411,7 +415,8 @@ public sealed class VpnCoordinator(
             return false;
         }
         if (status.Phase is VpnPhase.Starting or VpnPhase.Reconnecting)
-            return store.Current.KillSwitchReconnecting;
+            return (killSwitch?.Load() ?? false) && store.Current.LoginState != LoginState.LoggedOut
+                && store.Current.KillSwitchReconnecting;
 
         if (!_tunnelWanted) return false;
         if (!(killSwitch?.Load() ?? false) || store.Current.LoginState == LoginState.LoggedOut)
@@ -438,13 +443,17 @@ public sealed class VpnCoordinator(
 
     private Task AutoReconnectAsync(CancellationToken ct)
     {
-        var attempts = ++_autoReconnectAttempts;
-        _nextAutoReconnectAt = _time.GetUtcNow().UtcDateTime + ReconnectPause(attempts);
         var location = _lastConnectedLocation;
         if (string.IsNullOrWhiteSpace(location)) location = lastLocation?.Load();
-        _log.Write($"kill switch: туннель остановился без команды пользователя, попытка {attempts}: {location}");
         // Попытка не шлёт UserConnect: уведомления об обрыве и восстановлении самостоятельные.
-        return ConnectCoreAsync(location, fastest: false, userInitiated: false, "kill switch", ct);
+        return ConnectCoreAsync(location, fastest: false, userInitiated: false, "kill switch", ct,
+            onAttemptStarted: () =>
+            {
+                var attempts = ++_autoReconnectAttempts;
+                _nextAutoReconnectAt = _time.GetUtcNow().UtcDateTime + ReconnectPause(attempts);
+                _log.Write("kill switch: туннель остановился без команды пользователя,"
+                    + $" попытка {attempts}: {location}");
+            });
     }
 
     // Затянувшееся молчание CLI — тоже обрыв: при потере связи с kill switch `status` уходит

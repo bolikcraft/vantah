@@ -22,7 +22,7 @@ internal static class AutoReconnectTestRig
     internal static readonly VpnStatus Amsterdam = new(true, "AMSTERDAM", "TUN", "tun0");
 
     internal sealed record Rig(VpnCoordinator Coordinator, AppStateStore Store, ScriptedReconnectVpnService Vpn,
-        RecordingLinkObserver Link, FakeAppLog Log, FakeTimeProvider Time);
+        RecordingLinkObserver Link, FakeAppLog Log, FakeTimeProvider Time, KillSwitchStore KillSwitch);
 
     internal static Rig Make(bool killSwitch)
     {
@@ -41,7 +41,7 @@ internal static class AutoReconnectTestRig
         var coord = new VpnCoordinator(vpn, new TrafficMonitor(new FakeTrafficReader()), store, history,
             new IpVersionStore(Path.Combine(dir, "ip-version")), new FakeAuthService(),
             new LastLocationStore(Path.Combine(dir, "last-location")), killStore, log, link: link, time: time);
-        return new Rig(coord, store, vpn, link, log, time);
+        return new Rig(coord, store, vpn, link, log, time, killStore);
     }
 
     internal static Task Poll(Rig rig) => rig.Coordinator.PollOnceAsync(TestContext.Current.CancellationToken);
