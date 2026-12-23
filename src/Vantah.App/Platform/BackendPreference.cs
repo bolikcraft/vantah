@@ -6,7 +6,7 @@ namespace Vantah.App.Platform;
 /// <summary>Какой оконный бэкенд просили запустить.</summary>
 public enum WindowingBackend
 {
-    /// <summary>X11 — под Wayland-сессией это XWayland. Пока значение по умолчанию.</summary>
+    /// <summary>X11 — под Wayland-сессией это XWayland.</summary>
     X11,
 
     /// <summary>Нативный Wayland, а если подключиться к композитору не вышло — X11.</summary>
@@ -23,16 +23,25 @@ public static class BackendPreference
     public const string EnvName = "VANTAH_BACKEND";
 
     /// <summary>
-    /// По умолчанию X11: нативный Wayland ещё не проверен в живом сеансе на текущей Avalonia,
-    /// поэтому он включается вручную: <c>VANTAH_BACKEND=wayland</c>.
-    /// Неизвестное значение — не повод падать: молча берём умолчание.
+    /// Явные значения — <c>wayland</c> и <c>x11</c>. Без значения и при опечатке берём
+    /// Wayland, если сеанс его предоставляет, иначе X11. Опечатка — не повод падать:
+    /// переменную правят вслепую, из автозапуска.
     /// </summary>
-    public static WindowingBackend Read(Func<string, string?> env) =>
+    public static WindowingBackend Read(Func<string, string?> env, bool waylandAvailable) =>
         env(EnvName)?.Trim().ToLowerInvariant() switch
         {
             "wayland" => WindowingBackend.Wayland,
-            _ => WindowingBackend.X11,
+            "x11" => WindowingBackend.X11,
+            _ => waylandAvailable ? WindowingBackend.Wayland : WindowingBackend.X11,
         };
+
+    /// <summary>
+    /// Признак Wayland-сеанса — непустое <c>WAYLAND_DISPLAY</c>. Реальное подключение
+    /// к композитору проверяет <see cref="A:Avalonia.AppBuilderDesktopExtensions.UseWaylandWithFallback"/>
+    /// и при неудаче откатывается на X11.
+    /// </summary>
+    public static bool IsWaylandAvailable(Func<string, string?> env) =>
+        !string.IsNullOrWhiteSpace(env("WAYLAND_DISPLAY"));
 }
 
 public static class BackendBuilderExtensions

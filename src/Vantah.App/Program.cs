@@ -57,7 +57,9 @@ sealed class Program
 
     private static AppBuilder BuildAvaloniaApp(StartupOptions options, SingleInstance? instance, bool unguarded)
     {
-        var backend = BackendPreference.Read(Environment.GetEnvironmentVariable);
+        var backend = BackendPreference.Read(
+            Environment.GetEnvironmentVariable,
+            BackendPreference.IsWaylandAvailable(Environment.GetEnvironmentVariable));
         // Тему курсоров настраиваем до старта Avalonia: она читается один раз при подключении к композитору.
         if (backend == WindowingBackend.Wayland)
             CursorTheme.AliasUserThemeToDefault(

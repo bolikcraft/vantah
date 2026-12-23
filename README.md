@@ -92,15 +92,12 @@ green in dark theme, blue in light theme.
 
 ## Desktop environments
 
-Vantah uses the X11 backend of Avalonia. In a Wayland session it runs through
-XWayland.
-
-To try the native Wayland backend, set `VANTAH_BACKEND=wayland` before the start:
-`VANTAH_BACKEND=wayland vantah`. `VANTAH_BACKEND=x11` is the default. When the
-compositor does not answer, the native backend falls back to X11. The About page
-shows the backend in use. This switch is an environment variable and not a config
-key on purpose: a backend that does not start leaves you without a window to
-change the value back.
+Vantah uses the native Wayland backend in a Wayland session and the X11 backend of
+Avalonia elsewhere. To select a backend by hand, set `VANTAH_BACKEND` before the start:
+`VANTAH_BACKEND=x11 vantah` or `VANTAH_BACKEND=wayland vantah`. When the compositor does
+not answer, the native backend falls back to X11. The About page shows the backend in use.
+This switch is an environment variable and not a config key on purpose: a backend that
+does not start leaves you without a window to change the value back.
 On GNOME the native backend takes the cursor theme from the desktop settings;
 on other desktops it uses the theme named `default`.
 
