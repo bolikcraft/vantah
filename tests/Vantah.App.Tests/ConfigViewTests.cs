@@ -73,9 +73,9 @@ public class ConfigViewTests
         Assert.Equal("beta", vm.SelectedChannel);
         Assert.Equal("script", vm.SelectedRouting);
 
-        // Все флажки настроек — переключатели ToggleSwitch (14 штук) плюс «Режим работы» = 15.
+        // Все флажки настроек — переключатели ToggleSwitch (17 штук) плюс «Режим работы» = 18.
         var toggles = window.GetVisualDescendants().OfType<ToggleSwitch>().ToArray();
-        Assert.Equal(15, toggles.Length);
+        Assert.Equal(18, toggles.Length);
         Assert.Contains(toggles, b => b.IsChecked == true);   // post-quantum и debug пришли включёнными
     }
 
@@ -176,9 +176,10 @@ public class ConfigViewTests
     }
 
     // Собственные кнопки формы: порт, хост, save-auth, clear-auth, DNS, интерфейс,
-    // route-скрипт, обновить, выгрузить логи = 9, плюс 5 DNS-пресетов = 14, плюс кнопка
+    // route-скрипт, обновить, выгрузить логи = 9, плюс 3 кнопки полей исключений и TUN = 12,
+    // плюс 5 DNS-пресетов = 17, плюс кнопка
     // «Обновить сейчас» в баннере обновления (она в визуальном дереве даже при спрятанном
-    // баннере — IsVisible гасит отрисовку, но узел остаётся) = 15.
+    // баннере — IsVisible гасит отрисовку, но узел остаётся) = 18.
     [AvaloniaFact]
     public void All_own_buttons_still_wired()
     {
@@ -187,7 +188,7 @@ public class ConfigViewTests
 
         var buttons = OwnButtons(window);
 
-        Assert.Equal(15, buttons.Length);
+        Assert.Equal(18, buttons.Length);
         Assert.All(buttons, b => Assert.NotNull(b.Command));
     }
 

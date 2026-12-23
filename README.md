@@ -172,9 +172,9 @@ commands.
 - **Site exclusions.** General / selective modes; add, remove, import, and export
   the domain list.
 - **`adguardvpn-cli` settings.** TUN/SOCKS mode, SOCKS port/host/username/password,
-  DNS upstream, protocol, tunnel routing mode, system DNS, post-quantum
-  cryptography, outbound network interface, update channel, notifications,
-  telemetry and crash reporting, and more.
+  DNS upstream, protocol, tunnel routing mode, TUN interface name, exclusion detection
+  options, system DNS, post-quantum cryptography, outbound network interface, update
+  channel, notifications, telemetry and crash reporting, and more.
 - **Account.** Sign in directly from the UI (device-code flow via the browser),
   license details, sign out.
 - **Automation.** Autostart on login and auto-connect (fastest or last-used

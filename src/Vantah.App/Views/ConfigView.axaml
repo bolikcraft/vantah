@@ -64,9 +64,10 @@
 
       <!-- Порядок карточек подобран под построчную раскладку WrapPanel: высота строки равна
            самой высокой карточке в ней, поэтому в паре соседей держим схожую высоту (иначе под
-           низкой карточкой зияет провал). Низкие идут парами сверху, а две высокие — «Запуск» и
-           блок флажков — стоят рядом внизу. Так «Режим работы» поднимается в первую строку к
-           «Языку» без дыры, а схлопывание в одну колонку на узком окне сохраняется. -->
+           низкой карточкой зияет провал). В режиме TUN высокие «Распознавание сайтов» и «Запуск»
+           стоят в одной строке внизу. В режиме SOCKS карточка SOCKS сдвигает пары: «Распознавание
+           сайтов» встаёт рядом с DNS и оставляет под ним провал. На узком окне раскладка
+           схлопывается в одну колонку. -->
       <WrapPanel Orientation="Horizontal">
 
         <Border Classes="card">
@@ -170,6 +171,45 @@
         <Border Classes="card">
           <StackPanel>
             <TextBlock Classes="header"
+                       Text="{Binding [Settings_TunInterfaceSection], Source={x:Static loc:Localizer.Instance}}"/>
+            <TextBlock TextWrapping="Wrap"
+                       Text="{Binding [Settings_TunDeviceName], Source={x:Static loc:Localizer.Instance}}"/>
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+              <TextBox Grid.Column="0" Text="{Binding TunDeviceName}"
+                       PlaceholderText="{Binding [Settings_TunDeviceNamePlaceholder], Source={x:Static loc:Localizer.Instance}}"/>
+              <Button Grid.Column="1" Name="ApplyTunDeviceNameButton" Command="{Binding ApplyTunDeviceNameCommand}"
+                      Content="{Binding [Common_Apply], Source={x:Static loc:Localizer.Instance}}"/>
+            </Grid>
+            <!-- Тумблер + «?» со справкой: подпись длинная, переносим (Wrap+MaxWidth). -->
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <ToggleSwitch IsChecked="{Binding TunDeviceNameUseExisting}">
+                <ToggleSwitch.OnContent>
+                  <TextBlock TextWrapping="Wrap" MaxWidth="200"
+                             Text="{Binding [Settings_TunUseExisting], Source={x:Static loc:Localizer.Instance}}"/>
+                </ToggleSwitch.OnContent>
+                <ToggleSwitch.OffContent>
+                  <TextBlock TextWrapping="Wrap" MaxWidth="200"
+                             Text="{Binding [Settings_TunUseExisting], Source={x:Static loc:Localizer.Instance}}"/>
+                </ToggleSwitch.OffContent>
+              </ToggleSwitch>
+              <Border Width="17" Height="17" CornerRadius="9" BorderThickness="1"
+                      BorderBrush="{DynamicResource SystemAccentColor}"
+                      VerticalAlignment="Center" Cursor="Help">
+                <TextBlock Text="?" FontSize="11" FontWeight="SemiBold"
+                           Foreground="{DynamicResource SystemAccentColor}"
+                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                <ToolTip.Tip>
+                  <TextBlock TextWrapping="Wrap" MaxWidth="300"
+                             Text="{Binding [Settings_TunUseExistingHelp], Source={x:Static loc:Localizer.Instance}}"/>
+                </ToolTip.Tip>
+              </Border>
+            </StackPanel>
+          </StackPanel>
+        </Border>
+
+        <Border Classes="card">
+          <StackPanel>
+            <TextBlock Classes="header"
                        Text="{Binding [Settings_Dns], Source={x:Static loc:Localizer.Instance}}"/>
             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
               <TextBox Grid.Column="0" Text="{Binding DnsUpstream}"
@@ -191,6 +231,75 @@
               <Button Content="Quad9" Command="{Binding SelectDnsPresetCommand}" CommandParameter="9.9.9.9"/>
               <Button Content="Google" Command="{Binding SelectDnsPresetCommand}" CommandParameter="8.8.8.8"/>
             </WrapPanel>
+          </StackPanel>
+        </Border>
+
+        <Border Classes="card">
+          <StackPanel>
+            <TextBlock Classes="header"
+                       Text="{Binding [Settings_ExclusionsDetectionSection], Source={x:Static loc:Localizer.Instance}}"/>
+            <!-- Тумблеры + «?» со справкой: подписи длинные, переносим (Wrap+MaxWidth). -->
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <ToggleSwitch IsChecked="{Binding ExclusionsTcpEarlyAck}">
+                <ToggleSwitch.OnContent>
+                  <TextBlock TextWrapping="Wrap" MaxWidth="200"
+                             Text="{Binding [Settings_ExclusionsTcpEarlyAck], Source={x:Static loc:Localizer.Instance}}"/>
+                </ToggleSwitch.OnContent>
+                <ToggleSwitch.OffContent>
+                  <TextBlock TextWrapping="Wrap" MaxWidth="200"
+                             Text="{Binding [Settings_ExclusionsTcpEarlyAck], Source={x:Static loc:Localizer.Instance}}"/>
+                </ToggleSwitch.OffContent>
+              </ToggleSwitch>
+              <Border Width="17" Height="17" CornerRadius="9" BorderThickness="1"
+                      BorderBrush="{DynamicResource SystemAccentColor}"
+                      VerticalAlignment="Center" Cursor="Help">
+                <TextBlock Text="?" FontSize="11" FontWeight="SemiBold"
+                           Foreground="{DynamicResource SystemAccentColor}"
+                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                <ToolTip.Tip>
+                  <TextBlock TextWrapping="Wrap" MaxWidth="300"
+                             Text="{Binding [Settings_ExclusionsTcpEarlyAckHelp], Source={x:Static loc:Localizer.Instance}}"/>
+                </ToolTip.Tip>
+              </Border>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <ToggleSwitch IsChecked="{Binding ExclusionsPreresolve}">
+                <ToggleSwitch.OnContent>
+                  <TextBlock TextWrapping="Wrap" MaxWidth="200"
+                             Text="{Binding [Settings_ExclusionsPreresolve], Source={x:Static loc:Localizer.Instance}}"/>
+                </ToggleSwitch.OnContent>
+                <ToggleSwitch.OffContent>
+                  <TextBlock TextWrapping="Wrap" MaxWidth="200"
+                             Text="{Binding [Settings_ExclusionsPreresolve], Source={x:Static loc:Localizer.Instance}}"/>
+                </ToggleSwitch.OffContent>
+              </ToggleSwitch>
+              <Border Width="17" Height="17" CornerRadius="9" BorderThickness="1"
+                      BorderBrush="{DynamicResource SystemAccentColor}"
+                      VerticalAlignment="Center" Cursor="Help">
+                <TextBlock Text="?" FontSize="11" FontWeight="SemiBold"
+                           Foreground="{DynamicResource SystemAccentColor}"
+                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                <ToolTip.Tip>
+                  <TextBlock TextWrapping="Wrap" MaxWidth="300"
+                             Text="{Binding [Settings_ExclusionsPreresolveHelp], Source={x:Static loc:Localizer.Instance}}"/>
+                </ToolTip.Tip>
+              </Border>
+            </StackPanel>
+            <TextBlock TextWrapping="Wrap"
+                       Text="{Binding [Settings_ExclusionsPreresolveMax], Source={x:Static loc:Localizer.Instance}}"/>
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+              <TextBox Grid.Column="0" Text="{Binding ExclusionsPreresolveMaxQueries}" PlaceholderText="50"/>
+              <Button Grid.Column="1" Name="ApplyPreresolveMaxQueriesButton" Command="{Binding ApplyPreresolveMaxQueriesCommand}"
+                      Content="{Binding [Common_Apply], Source={x:Static loc:Localizer.Instance}}"/>
+            </Grid>
+            <TextBlock TextWrapping="Wrap"
+                       Text="{Binding [Settings_ExclusionsScannablePorts], Source={x:Static loc:Localizer.Instance}}"/>
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+              <TextBox Grid.Column="0" Text="{Binding ExclusionsScannablePorts}"
+                       PlaceholderText="{Binding [Settings_ExclusionsScannablePortsPlaceholder], Source={x:Static loc:Localizer.Instance}}"/>
+              <Button Grid.Column="1" Name="ApplyScannablePortsButton" Command="{Binding ApplyScannablePortsCommand}"
+                      Content="{Binding [Common_Apply], Source={x:Static loc:Localizer.Instance}}"/>
+            </Grid>
           </StackPanel>
         </Border>
 

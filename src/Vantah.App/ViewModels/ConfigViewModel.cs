@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
@@ -189,6 +190,13 @@ public partial class ConfigViewModel : ErrorAwareViewModel, IReloadableSection
     [ObservableProperty] private string _selectedProtocol = "auto";
     [ObservableProperty] private string _selectedChannel = "release";
     [ObservableProperty] private string _selectedRouting = "auto";
+
+    [ObservableProperty] private bool _exclusionsTcpEarlyAck;
+    [ObservableProperty] private bool _exclusionsPreresolve = true;
+    [ObservableProperty] private string _exclusionsPreresolveMaxQueries = "50";
+    [ObservableProperty] private string _exclusionsScannablePorts = "";
+    [ObservableProperty] private string _tunDeviceName = "";
+    [ObservableProperty] private bool _tunDeviceNameUseExisting;
 
     [ObservableProperty] private bool _isBusy;
 
@@ -406,6 +414,12 @@ public partial class ConfigViewModel : ErrorAwareViewModel, IReloadableSection
             SelectedProtocol = c.Protocol.ToString().ToLowerInvariant();
             SelectedChannel = c.UpdateChannel.ToString().ToLowerInvariant();
             SelectedRouting = c.TunnelRoutingMode.ToString().ToLowerInvariant();
+            ExclusionsTcpEarlyAck = c.ExclusionsTcpEarlyAck;
+            ExclusionsPreresolve = c.ExclusionsPreresolve;
+            ExclusionsPreresolveMaxQueries = c.ExclusionsPreresolveMaxQueries.ToString();
+            ExclusionsScannablePorts = c.ExclusionsScannablePorts ?? "";
+            TunDeviceName = c.TunDeviceName ?? "";
+            TunDeviceNameUseExisting = c.TunDeviceNameUseExisting;
         }
         finally { _loading = false; }
     }
@@ -433,6 +447,15 @@ public partial class ConfigViewModel : ErrorAwareViewModel, IReloadableSection
 
     partial void OnShowHintsChanged(bool value) =>
         AutoApply(() => _config.SetShowHintsAsync(value));
+
+    partial void OnExclusionsTcpEarlyAckChanged(bool value) =>
+        AutoApply(() => _config.SetExclusionsTcpEarlyAckAsync(value));
+
+    partial void OnExclusionsPreresolveChanged(bool value) =>
+        AutoApply(() => _config.SetExclusionsPreresolveAsync(value));
+
+    partial void OnTunDeviceNameUseExistingChanged(bool value) =>
+        AutoApply(() => _config.SetTunDeviceNameUseExistingAsync(value));
 
     partial void OnSelectedProtocolChanged(string value) =>
         AutoApply(() => _config.SetProtocolAsync(ParseProtocol(value)));
@@ -628,6 +651,69 @@ public partial class ConfigViewModel : ErrorAwareViewModel, IReloadableSection
         SetStatus(UiText.None);
         return Task.CompletedTask;
     }
+
+    // NumberStyles.None не принимает ни знака, ни пробелов.
+    [RelayCommand]
+    private Task ApplyPreresolveMaxQueries() =>
+        int.TryParse(ExclusionsPreresolveMaxQueries.Trim(), NumberStyles.None,
+                CultureInfo.InvariantCulture, out var n) && n <= 65535
+            ? RunAsync(() => _config.SetExclusionsPreresolveMaxQueriesAsync(n))
+            : Fail(LocKeys.Settings_ErrorInvalidCount);
+
+    [RelayCommand]
+    private Task ApplyScannablePorts() =>
+        TryNormalizePorts(ExclusionsScannablePorts, out var ports)
+            ? RunAsync(() => _config.SetExclusionsScannablePortsAsync(ports))
+            : Fail(LocKeys.Settings_ErrorInvalidPorts);
+
+    // Пустое имя — не ошибка, а сброс.
+    [RelayCommand]
+    private Task ApplyTunDeviceName()
+    {
+        var name = TunDeviceName.Trim();
+        if (name.Length == 0) return RunAsync(() => _config.SetTunDeviceNameAsync(""));
+        return IsValidTunName(name)
+            ? RunAsync(() => _config.SetTunDeviceNameAsync(name))
+            : Fail(LocKeys.Settings_ErrorInvalidTunName);
+    }
+
+    // Пустое поле — тоже верное значение: оно сбрасывает порты в CLI.
+    private static bool TryNormalizePorts(string? text, out string ports)
+    {
+        ports = "";
+        if (string.IsNullOrWhiteSpace(text)) return true;
+        var items = new List<string>();
+        foreach (var raw in text.Split(','))
+        {
+            var item = raw.Trim();
+            if (!TryPort(item, out var port))
+            {
+                var range = item.Split('-');
+                if (range.Length != 2
+                    || !TryPort(range[0], out var first)
+                    || !TryPort(range[1], out var last)
+                    || last < first)
+                    return false;
+                items.Add($"{first}-{last}");
+            }
+            else
+            {
+                items.Add(port.ToString(CultureInfo.InvariantCulture));
+            }
+        }
+        ports = string.Join(',', items);
+        return true;
+    }
+
+    private static bool TryPort(string text, out int port) =>
+        int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out port)
+        && port is >= 1 and <= 65535;
+
+    private static bool IsValidTunName(string name) =>
+        name.Length is >= 1 and <= 15
+        && name != "."
+        && name != ".."
+        && name.All(ch => char.IsAsciiLetterOrDigit(ch) || ch is '.' or '-' or '_');
 
     private static VpnProtocol ParseProtocol(string v) => v switch
     {
