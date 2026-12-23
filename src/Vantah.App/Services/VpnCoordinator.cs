@@ -136,6 +136,7 @@ public sealed class VpnCoordinator(
                         Mode = known ? status.Mode : s.Mode,
                         Interface = known ? status.Interface : s.Interface,
                         Traffic = null,
+                        CliWarnings = status.Warnings,
                         Error = null,
                     }, "опрос");
                     return;
@@ -151,6 +152,7 @@ public sealed class VpnCoordinator(
                     Mode = status.Mode,
                     Interface = status.Interface,
                     Traffic = sample,
+                    CliWarnings = status.Warnings,
                     Error = null,
                 }, "опрос");
             }
@@ -318,6 +320,7 @@ public sealed class VpnCoordinator(
     private static AppSnapshot WithoutTunnel(AppSnapshot s) => s with
     {
         Location = null, LocationDisplay = null, Mode = null, Interface = null, Traffic = null,
+        CliWarnings = Array.Empty<string>(),
     };
 
     // Затянувшееся молчание CLI — тоже обрыв: при потере связи с kill switch `status` уходит

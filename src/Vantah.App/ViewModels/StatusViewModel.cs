@@ -32,6 +32,10 @@ public partial class StatusViewModel : ErrorAwareViewModel
     [ObservableProperty] private string _txTotalText = "↑ 0.0 B";
     [ObservableProperty] private string _exclusionsText = "";
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasCliWarnings))]
+    private string _cliWarningsText = "";
+    public bool HasCliWarnings => CliWarningsText.Length > 0;
+    [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ToggleText))]
     private bool _isConnected;
     // Подключение с kill switch (--boot) ретраит бесконечно, пока нет сети: держать кнопку
@@ -138,6 +142,7 @@ public partial class StatusViewModel : ErrorAwareViewModel
         ExclusionsText = loc[s.ExclusionsMode == SiteExclusionMode.Selective
             ? LocKeys.Status_Exclusions_Selective
             : LocKeys.Status_Exclusions_General];
+        CliWarningsText = string.Join('\n', s.CliWarnings);
         IsCliMissing = s.Connection == ConnectionState.CliMissing;
         // Без CLI причину уже называют заголовок и подсказка, красная строка повторяла бы их.
         SetError(!IsCliMissing && s.Error is { } e ? UiText.Of(e) : UiText.None);

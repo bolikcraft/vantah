@@ -17,6 +17,7 @@ using Vantah.Core.State;
 using Vantah.Core.Traffic;
 using Vantah.Core.Vpn;
 using Xunit;
+using static Vantah.App.Tests.StatusViewTestRig;
 
 namespace Vantah.App.Tests;
 
@@ -112,19 +113,6 @@ public class StatusViewCliMissingTests
         Assert.Contains(window.GetVisualDescendants().OfType<Button>(),
             b => b.IsEffectivelyVisible && Equals(b.Content, Localizer.Instance[LocKeys.Common_Connect]));
         Assert.DoesNotContain(window.GetVisualDescendants().OfType<HyperlinkButton>(), b => b.IsEffectivelyVisible);
-    }
-
-    private static Window Show(StatusViewModel vm)
-    {
-        var window = new Window { Content = new StatusView { DataContext = vm }, Width = 800, Height = 800 };
-        window.Show();
-        return window;
-    }
-
-    private static void Render(Window window)
-    {
-        Dispatcher.UIThread.RunJobs();
-        window.UpdateLayout();
     }
 
     private static List<string> VisibleTexts(Window window) =>

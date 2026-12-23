@@ -13,6 +13,7 @@ public sealed record AppSnapshot
     public TrafficSample? Traffic { get; init; }
     public AppError? Error { get; init; }   // код причины: текст собирает UI на своём языке
     public int ExclusionsCount { get; init; }
+    public IReadOnlyList<string> CliWarnings { get; init; } = Array.Empty<string>();
     public string? LocationDisplay { get; init; }              // «Amsterdam, Netherlands» (человекочитаемо)
     public SiteExclusionMode ExclusionsMode { get; init; }     // текущий режим исключений
     public LoginState LoginState { get; init; } = LoginState.Unknown;
