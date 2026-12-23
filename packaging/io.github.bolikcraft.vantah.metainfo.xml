@@ -97,6 +97,30 @@
   <content_rating type="oars-1.1" />
 
   <releases>
+    <release version="0.8.0" date="2026-12-23">
+      <url type="details">https://github.com/bolikcraft/vantah/releases/tag/v0.8.0</url>
+      <description>
+        <p>New in this release:</p>
+        <ul>
+          <li>Six settings of AdGuard VPN CLI 1.8–1.9 in Settings: TCP early ACK for exclusions, resolve exclusion sites in advance and how many, ports for site detection, TUN interface name, use an existing TUN interface.</li>
+          <li>Warnings of the CLI on the Status tab. When adguardvpn-cli status prints a line that starts with "Warning:", Vantah shows it under the connection info and writes it to the log.</li>
+          <li>The kill switch reconnects the tunnel when the CLI daemon stops. Five seconds after the loss Vantah connects to the last location. A failed attempt is repeated after 5, 15, 30 and then 60 seconds.</li>
+        </ul>
+        <p>Fixed in this release:</p>
+        <ul>
+          <li>Switching the exclusions mode uses the lists of the CLI. Vantah does not keep local copies, so entries that you deleted do not come back.</li>
+          <li>The error banner shows the reason from the CLI, not the notice about a new CLI version.</li>
+          <li>A toggle of a new setting returns to the CLI value when the CLI rejects the change.</li>
+          <li>"Update now" without a network connection does not hide the update banner and does not report the latest version.</li>
+          <li>The list of locations and the license info wait up to 30 seconds for the CLI (15 before). Vantah shows the error of the CLI instead of "timed out".</li>
+        </ul>
+        <p>Notes:</p>
+        <ul>
+          <li>With the kill switch on, Vantah connects the tunnel again after each disconnect that it did not make. To keep the tunnel off, turn the kill switch off or click "Disconnect" in Vantah.</li>
+          <li>In SOCKS mode the CLI prints the warning about the system DNS in each answer. The warning stays on the Status tab.</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.7.4" date="2026-12-23">
       <url type="details">https://github.com/bolikcraft/vantah/releases/tag/v0.7.4</url>
       <description>
