@@ -26,6 +26,9 @@ public sealed class VpnService(ICliRunner cli, IAppLog? log = null) : IVpnServic
     // Последняя записанная строка про статус: опрос идёт каждые 4 с, повторы в лог не пишем.
     private string? _lastStatusLine;
 
+    // Последний записанный набор предупреждений CLI: повторы в лог не пишем.
+    private IReadOnlyList<string>? _lastWarnings;
+
     public async Task<VpnStatus> GetStatusAsync(CancellationToken ct = default)
     {
         var r = await cli.RunAsync(["status"], QuickTimeout, ct);
@@ -46,13 +49,27 @@ public sealed class VpnService(ICliRunner cli, IAppLog? log = null) : IVpnServic
         {
             // Лог могли выключить и включить снова — тогда первую же строку надо записать.
             _lastStatusLine = null;
+            _lastWarnings = null;
             return;
         }
 
         var line = $"status: \"{FirstLine(stdout)}\" → {Describe(status)}";
-        if (line == _lastStatusLine) return;
-        _lastStatusLine = line;
-        _log.Write(line);
+        if (line != _lastStatusLine)
+        {
+            _lastStatusLine = line;
+            _log.Write(line);
+        }
+
+        LogWarnings(status);
+    }
+
+    // Сравнение идёт отдельно от строки статуса: предупреждения меняются сами по себе.
+    private void LogWarnings(VpnStatus status)
+    {
+        if (_lastWarnings is not null && status.Warnings.SequenceEqual(_lastWarnings)) return;
+        _lastWarnings = status.Warnings;
+        foreach (var warning in status.Warnings)
+            _log.Write($"status: предупреждение CLI: {warning}");
     }
 
     private static string FirstLine(string stdout)

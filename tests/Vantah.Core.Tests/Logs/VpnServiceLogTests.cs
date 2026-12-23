@@ -91,4 +91,52 @@ public class VpnServiceLogTests
 
         Assert.Empty(log.Lines);
     }
+
+    private const string Warn = "Warning: System DNS could not be configured.\n";
+
+    [Fact]
+    public async Task Warning_is_logged_once_per_distinct_set()
+    {
+        var log = new FakeAppLog();
+        var cli = new FakeCliRunner()
+            .Enqueue("VPN is disconnected\n" + Warn)
+            .Enqueue("VPN is disconnected\n" + Warn)
+            .Enqueue("VPN is disconnected\n" + Warn + "Warning: second\n");
+        var svc = new VpnService(cli, log);
+
+        await svc.GetStatusAsync();
+        await svc.GetStatusAsync();
+        await svc.GetStatusAsync();
+
+        Assert.Equal(
+            [
+                "status: предупреждение CLI: System DNS could not be configured.",
+                "status: предупреждение CLI: System DNS could not be configured.",
+                "status: предупреждение CLI: second",
+            ],
+            WarningLines(log));
+        Assert.Single(log.Lines, l => l.StartsWith("status: \"", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task Disabled_log_forgets_the_last_warning_set()
+    {
+        var log = new FakeAppLog();
+        var cli = new FakeCliRunner()
+            .Enqueue("VPN is disconnected\n" + Warn)
+            .Enqueue("VPN is disconnected\n" + Warn)
+            .Enqueue("VPN is disconnected\n" + Warn);
+        var svc = new VpnService(cli, log);
+
+        await svc.GetStatusAsync();      // набор записан
+        log.Enabled = false;
+        await svc.GetStatusAsync();      // журнал выключен: набор должен быть забыт
+        log.Enabled = true;
+        await svc.GetStatusAsync();      // тот же набор записывается заново
+
+        Assert.Equal(2, WarningLines(log).Length);
+    }
+
+    private static string[] WarningLines(FakeAppLog log) =>
+        log.Lines.Where(l => l.StartsWith("status: предупреждение CLI:", StringComparison.Ordinal)).ToArray();
 }

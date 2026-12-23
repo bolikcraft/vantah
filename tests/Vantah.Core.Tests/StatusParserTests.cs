@@ -244,4 +244,37 @@ public class StatusParserTests
             .Parse("Connection lost. Waiting to reconnect to OSLO in TUN mode, running on tun0")
             .IsConnected);
     }
+
+    private const string DnsWarning =
+        "Warning: System DNS could not be configured. DNS queries may bypass the VPN tunnel";
+
+    [Fact]
+    public void Warning_lines_are_read_in_connected_and_disconnected_answers()
+    {
+        var hint = "\n/etc/resolv.conf\nYou can disconnect by running `adguardvpn-cli disconnect`\n";
+
+        var connected = StatusParser.Parse("Connected to AMSTERDAM in TUN mode, running on tun0\n" + DnsWarning + hint);
+        var disconnected = StatusParser.Parse("VPN is disconnected\n" + DnsWarning + hint);
+
+        Assert.Equal(VpnPhase.Connected, connected.Phase);
+        Assert.Equal([DnsWarning["Warning:".Length..].Trim()], connected.Warnings);
+        Assert.Equal(VpnPhase.Disconnected, disconnected.Phase);
+        Assert.Equal(connected.Warnings, disconnected.Warnings);
+    }
+
+    [Fact]
+    public void Warning_prefix_ignores_case_ansi_and_leading_spaces()
+    {
+        var s = StatusParser.Parse("VPN is disconnected\n\u001b[1mwarning:\u001b[0m first\n  Warning: second\nnot a warning: third");
+
+        Assert.Equal(["first", "second"], s.Warnings);
+    }
+
+    [Fact]
+    public void Answers_without_warnings_give_an_empty_list()
+    {
+        Assert.Empty(StatusParser.Parse("VPN is starting").Warnings);
+        Assert.Empty(StatusParser.Parse(File.ReadAllText("fixtures/status-connected.txt")).Warnings);
+        Assert.Empty(VpnStatus.Disconnected.Warnings);
+    }
 }

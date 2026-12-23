@@ -1,3 +1,5 @@
+using System;
+
 namespace Vantah.Core.Models;
 
 /// <summary>Фаза туннеля по ответу `adguardvpn-cli status`.</summary>
@@ -34,6 +36,9 @@ public sealed record VpnStatus(bool IsConnected, string? Location, string? Mode,
     /// исхода. Отдельное свойство, а не позиционный параметр: конструктор используют десятки
     /// вызовов.</summary>
     public VpnPhase Phase { get; init; } = IsConnected ? VpnPhase.Connected : VpnPhase.Disconnected;
+
+    /// <summary>Предупреждения CLI из ответа `status` после «Warning:», как есть.</summary>
+    public IReadOnlyList<string> Warnings { get; init; } = Array.Empty<string>();
 
     public static readonly VpnStatus Disconnected = new(false, null, null, null);
     public static readonly VpnStatus Starting = new(false, null, null, null) { Phase = VpnPhase.Starting };
