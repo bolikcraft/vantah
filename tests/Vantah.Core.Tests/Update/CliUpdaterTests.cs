@@ -31,4 +31,23 @@ public class CliUpdaterTests
         Assert.Equal(UpdateOutcome.Failed, r.Outcome);
         Assert.Contains("boom", r.Output);
     }
+
+    [Fact]
+    public async Task Exit_17_without_the_latest_notice_means_failed_and_keeps_output()
+    {
+        var cli = new FakeCliRunner().Enqueue(new CliResult(17, "", "Unable to check for updates"));
+
+        var r = await new CliUpdater(cli).UpdateAsync();
+
+        Assert.Equal(UpdateOutcome.Failed, r.Outcome);
+        Assert.Contains("Unable to check for updates", r.Output);
+    }
+
+    [Fact]
+    public async Task Exit_17_with_empty_output_means_already_latest()
+    {
+        var cli = new FakeCliRunner().Enqueue(new CliResult(17, "", ""));
+
+        Assert.Equal(UpdateOutcome.AlreadyLatest, (await new CliUpdater(cli).UpdateAsync()).Outcome);
+    }
 }

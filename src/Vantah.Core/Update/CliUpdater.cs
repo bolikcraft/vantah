@@ -3,8 +3,9 @@ using Vantah.Core.Cli;
 namespace Vantah.Core.Update;
 
 /// <summary>
-/// Устанавливает обновление CLI: <c>update -y</c>. Код 17 = «уже актуально» (не ошибка,
-/// тот же код, что у <c>check-update</c>), код 0 = обновлено, иначе — сбой. Команда блокирующая
+/// Устанавливает обновление CLI: <c>update -y</c>. Код 0 = обновлено. Код 17 = «уже актуально»,
+/// только если вывод пуст или содержит «latest version»: тот же код CLI отдаёт и при сбое
+/// (например, без сети), тогда это сбой. Остальные коды — сбой. Команда блокирующая
 /// (не форкает), при реальном обновлении качает — отсюда длинный таймаут.
 /// </summary>
 public sealed class CliUpdater(ICliRunner cli) : ICliUpdater
@@ -19,7 +20,9 @@ public sealed class CliUpdater(ICliRunner cli) : ICliUpdater
         var outcome = r.ExitCode switch
         {
             0 => UpdateOutcome.Updated,
-            AlreadyLatestExitCode => UpdateOutcome.AlreadyLatest,
+            AlreadyLatestExitCode when string.IsNullOrWhiteSpace(output)
+                || output.Contains("latest version", StringComparison.OrdinalIgnoreCase) =>
+                UpdateOutcome.AlreadyLatest,
             _ => UpdateOutcome.Failed,
         };
         return new UpdateResult(outcome, output);
