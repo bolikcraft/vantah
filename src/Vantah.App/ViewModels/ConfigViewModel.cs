@@ -420,7 +420,7 @@ public partial class ConfigViewModel : ErrorAwareViewModel, IReloadableSection
             SelectedRouting = c.TunnelRoutingMode.ToString().ToLowerInvariant();
             ExclusionsTcpEarlyAck = c.ExclusionsTcpEarlyAck;
             ExclusionsPreresolve = c.ExclusionsPreresolve;
-            ExclusionsPreresolveMaxQueries = c.ExclusionsPreresolveMaxQueries.ToString();
+            ExclusionsPreresolveMaxQueries = c.ExclusionsPreresolveMaxQueries.ToString(CultureInfo.InvariantCulture);
             ExclusionsScannablePorts = c.ExclusionsScannablePorts ?? "";
             TunDeviceName = c.TunDeviceName ?? "";
             TunDeviceNameUseExisting = c.TunDeviceNameUseExisting;
@@ -737,6 +737,7 @@ public partial class ConfigViewModel : ErrorAwareViewModel, IReloadableSection
 
     private static bool IsValidTunName(string name) =>
         name.Length is >= 1 and <= 15
+        && char.IsAsciiLetterOrDigit(name[0])
         && name != "."
         && name != ".."
         && name.All(ch => char.IsAsciiLetterOrDigit(ch) || ch is '.' or '-' or '_');

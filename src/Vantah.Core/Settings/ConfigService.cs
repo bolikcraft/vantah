@@ -1,3 +1,4 @@
+using System.Globalization;
 using Vantah.Core.Cli;
 using Vantah.Core.Errors;
 using Vantah.Core.Models;
@@ -110,7 +111,7 @@ public sealed class ConfigService(ICliRunner cli) : IConfigService
         ApplyAsync(["config", "set-exclusions-preresolve", OnOff(on)], ct);
 
     public Task<VpnConfig> SetExclusionsPreresolveMaxQueriesAsync(int count, CancellationToken ct = default) =>
-        ApplyAsync(["config", "set-exclusions-preresolve-max-queries", count.ToString()], ct);
+        ApplyAsync(["config", "set-exclusions-preresolve-max-queries", count.ToString(CultureInfo.InvariantCulture)], ct);
 
     public Task<VpnConfig> SetExclusionsScannablePortsAsync(string ports, CancellationToken ct = default) =>
         ApplyAsync(["config", "set-exclusions-scannable-ports", ports], ct);

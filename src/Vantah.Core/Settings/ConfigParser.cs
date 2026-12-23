@@ -67,7 +67,7 @@ public static partial class ConfigParser
     private static bool IsDefault(string? v) =>
         string.IsNullOrWhiteSpace(v) || v.Trim().StartsWith("Default", StringComparison.OrdinalIgnoreCase);
 
-    // Default (on) — заданное значение, а не умолчание: смотрим внутрь скобок.
+    // Default (on) — умолчание, внутри скобок само значение: читаем его, а не предполагаем.
     private static bool IsBareDefault(string? v) =>
         string.IsNullOrWhiteSpace(v) || (IsDefault(v) && Unwrap(v) == v.Trim());
 

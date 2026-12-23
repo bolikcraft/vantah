@@ -98,8 +98,8 @@ public class ConfigViewModelCliExtrasTests
         vm.TunDeviceName = "  ";
         await vm.ApplyTunDeviceNameCommand.ExecuteAsync(null);
 
-        Assert.Contains("set-exclusions-scannable-ports:", svc.Calls);
-        Assert.Contains("set-tun-device-name:", svc.Calls);
+        Assert.Equal("set-exclusions-scannable-ports:", svc.Calls.Single(c => c.StartsWith("set-exclusions-scannable-ports:")));
+        Assert.Equal("set-tun-device-name:", svc.Calls.Single(c => c.StartsWith("set-tun-device-name:")));
         Assert.Null(vm.Error);
     }
 
@@ -169,6 +169,7 @@ public class ConfigViewModelCliExtrasTests
     [InlineData("abcdefghijklmnop")]
     [InlineData(".")]
     [InlineData("..")]
+    [InlineData("-tun")]
     public async Task Invalid_tun_name_shows_an_error_and_sends_nothing(string input)
     {
         var svc = new FakeConfigService();
