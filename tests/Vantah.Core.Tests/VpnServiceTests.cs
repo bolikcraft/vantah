@@ -147,4 +147,26 @@ public class VpnServiceTests
 
         Assert.Null(await svc.GetCliVersionAsync());
     }
+
+    [Fact]
+    public async Task Network_reads_wait_longer_than_the_cli_error()
+    {
+        var cli = new FakeCliRunner().Enqueue("").Enqueue("");
+        var svc = new VpnService(cli);
+
+        await svc.GetLocationsAsync();
+        await svc.GetLicenseAsync();
+
+        Assert.Equal([TimeSpan.FromSeconds(30), TimeSpan.FromSeconds(30)], cli.Timeouts);
+    }
+
+    [Fact]
+    public async Task Status_keeps_the_quick_timeout()
+    {
+        var cli = new FakeCliRunner().Enqueue("VPN is disconnected");
+
+        await new VpnService(cli).GetStatusAsync();
+
+        Assert.Equal([TimeSpan.FromSeconds(15)], cli.Timeouts);
+    }
 }

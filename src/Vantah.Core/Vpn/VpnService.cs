@@ -17,6 +17,10 @@ public sealed class VpnService(ICliRunner cli, IAppLog? log = null) : IVpnServic
     private static readonly TimeSpan ConnectTimeout = TimeSpan.FromSeconds(60);
     private static readonly TimeSpan QuickTimeout   = TimeSpan.FromSeconds(15);
 
+    // list-locations и license ходят в бэкенд: без сети CLI отвечает своей ошибкой
+    // через 20–25 с, и таймаут 15 с обрывает чтение раньше причины сбоя.
+    private static readonly TimeSpan NetworkTimeout  = TimeSpan.FromSeconds(30);
+
     private readonly IAppLog _log = log ?? NullAppLog.Instance;
 
     // Последняя записанная строка про статус: опрос идёт каждые 4 с, повторы в лог не пишем.
@@ -68,7 +72,7 @@ public sealed class VpnService(ICliRunner cli, IAppLog? log = null) : IVpnServic
 
     public async Task<IReadOnlyList<Location>> GetLocationsAsync(int count = 300, CancellationToken ct = default)
     {
-        var r = await cli.RunAsync(["list-locations", count.ToString()], QuickTimeout, ct);
+        var r = await cli.RunAsync(["list-locations", count.ToString()], NetworkTimeout, ct);
         if (!r.Ok)
             throw new VpnCommandException(AppError.FromCli(r, "list-locations"));
         return LocationsParser.Parse(r.Stdout);
@@ -105,7 +109,7 @@ public sealed class VpnService(ICliRunner cli, IAppLog? log = null) : IVpnServic
 
     public async Task<License> GetLicenseAsync(CancellationToken ct = default)
     {
-        var r = await cli.RunAsync(["license"], QuickTimeout, ct);
+        var r = await cli.RunAsync(["license"], NetworkTimeout, ct);
         // Парсер на нераспарсенном выводе молча вернёт License("", "UNKNOWN", 0, null),
         // поэтому сбой (частый случай — не выполнен вход) ловим по коду возврата.
         if (!r.Ok)
