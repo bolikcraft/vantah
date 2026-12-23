@@ -326,4 +326,43 @@ public class ConfigServiceTests
             throw new TimeoutException(
                 $"adguardvpn-cli {string.Join(' ', args)} превысил таймаут");
     }
+
+    [Fact]
+    public async Task Exclusion_detection_and_tun_interface_setters_pass_their_arguments()
+    {
+        var cases = new (Func<ConfigService, Task<VpnConfig>> Call, string[] Args)[]
+        {
+            (s => s.SetExclusionsTcpEarlyAckAsync(true),        ["config", "set-exclusions-tcp-early-ack", "on"]),
+            (s => s.SetExclusionsPreresolveAsync(false),         ["config", "set-exclusions-preresolve", "off"]),
+            (s => s.SetExclusionsPreresolveMaxQueriesAsync(120), ["config", "set-exclusions-preresolve-max-queries", "120"]),
+            (s => s.SetExclusionsScannablePortsAsync("443,80"),  ["config", "set-exclusions-scannable-ports", "443,80"]),
+            (s => s.SetTunDeviceNameAsync("tun9"),               ["config", "set-tun-device-name", "tun9"]),
+            (s => s.SetTunDeviceNameUseExistingAsync(true),      ["config", "set-tun-device-name-use-existing", "on"]),
+        };
+
+        foreach (var (call, args) in cases)
+        {
+            var cli = new FakeCliRunner().Enqueue("").Enqueue(Show);
+            var svc = new ConfigService(cli);
+
+            await call(svc);
+
+            // Запись подтверждается перечитыванием.
+            Assert.Equal(args, cli.Calls[0]);
+            Assert.Equal(new[] { "config", "show" }, cli.Calls[1]);
+        }
+    }
+
+    [Fact]
+    public async Task Empty_string_resets_scannable_ports_and_tun_device_name()
+    {
+        var cli = new FakeCliRunner().Enqueue("").Enqueue(Show).Enqueue("").Enqueue(Show);
+        var svc = new ConfigService(cli);
+
+        await svc.SetExclusionsScannablePortsAsync("");
+        await svc.SetTunDeviceNameAsync("");
+
+        Assert.Equal(new[] { "config", "set-exclusions-scannable-ports", "" }, cli.Calls[0]);
+        Assert.Equal(new[] { "config", "set-tun-device-name", "" }, cli.Calls[2]);
+    }
 }

@@ -47,6 +47,12 @@ public class ConfigViewModelThreadingTests
         public Task<VpnConfig> SetTelemetryAsync(bool on, CancellationToken ct = default) => Task.FromResult(config);
         public Task<VpnConfig> SetShowHintsAsync(bool on, CancellationToken ct = default) => Task.FromResult(config);
         public Task<VpnConfig> SetBoundIfOverrideAsync(string iface, CancellationToken ct = default) => Task.FromResult(config);
+        public Task<VpnConfig> SetExclusionsTcpEarlyAckAsync(bool on, CancellationToken ct = default) => Task.FromResult(config);
+        public Task<VpnConfig> SetExclusionsPreresolveAsync(bool on, CancellationToken ct = default) => Task.FromResult(config);
+        public Task<VpnConfig> SetExclusionsPreresolveMaxQueriesAsync(int count, CancellationToken ct = default) => Task.FromResult(config);
+        public Task<VpnConfig> SetExclusionsScannablePortsAsync(string ports, CancellationToken ct = default) => Task.FromResult(config);
+        public Task<VpnConfig> SetTunDeviceNameAsync(string name, CancellationToken ct = default) => Task.FromResult(config);
+        public Task<VpnConfig> SetTunDeviceNameUseExistingAsync(bool on, CancellationToken ct = default) => Task.FromResult(config);
         public Task<string> CreateRouteScriptAsync(CancellationToken ct = default) => Task.FromResult("");
     }
 

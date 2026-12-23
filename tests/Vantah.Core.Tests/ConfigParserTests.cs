@@ -99,4 +99,77 @@ public class ConfigParserTests
         Assert.False(string.IsNullOrWhiteSpace(c.DnsUpstream));
         Assert.False(string.IsNullOrWhiteSpace(c.DataDirectory));
     }
+
+    // Шесть меток, появившихся в adguardvpn-cli v1.8–1.9: значения по умолчанию.
+    [Fact]
+    public void Parses_exclusion_detection_and_tun_interface_defaults()
+    {
+        var c = ConfigParser.Parse(
+            "\tExclusions TCP early ACK: Default (off)\n" +
+            "\tExclusions pre-resolve: Default (on)\n" +
+            "\tExclusions pre-resolve max queries: Default (50)\n" +
+            "\tExclusions scannable ports: Default (443,80,8080,8008,853)\n" +
+            "\tTUN interface name: not set\n" +
+            "\tUse existing TUN interface: Default (off)\n");
+
+        Assert.False(c.ExclusionsTcpEarlyAck);
+        Assert.True(c.ExclusionsPreresolve);
+        Assert.Equal(50, c.ExclusionsPreresolveMaxQueries);
+        // Default (…) — список по умолчанию.
+        Assert.Null(c.ExclusionsScannablePorts);
+        Assert.Null(c.TunDeviceName);
+        Assert.False(c.TunDeviceNameUseExisting);
+    }
+
+    [Fact]
+    public void Parses_exclusion_detection_and_tun_interface_custom_values()
+    {
+        // 0 — это «по умолчанию», но показываем как есть; после сброса портов CLI
+        // печатает Default без скобок.
+        var c = ConfigParser.Parse(
+            "\tExclusions TCP early ACK: on\n" +
+            "\tExclusions pre-resolve: off\n" +
+            "\tExclusions pre-resolve max queries: 0\n" +
+            "\tExclusions scannable ports: Default\n" +
+            "\tTUN interface name: tun9\n" +
+            "\tUse existing TUN interface: on\n");
+
+        Assert.True(c.ExclusionsTcpEarlyAck);
+        Assert.False(c.ExclusionsPreresolve);
+        Assert.Equal(0, c.ExclusionsPreresolveMaxQueries);
+        Assert.Null(c.ExclusionsScannablePorts);
+        Assert.Equal("tun9", c.TunDeviceName);
+        Assert.True(c.TunDeviceNameUseExisting);
+    }
+
+    [Fact]
+    public void Parses_custom_scannable_ports_as_is()
+    {
+        var c = ConfigParser.Parse("\tExclusions scannable ports: 443,80,8000-8080\n");
+
+        Assert.Equal("443,80,8000-8080", c.ExclusionsScannablePorts);
+    }
+
+    // Значение в скобках важнее предположения о умолчании.
+    [Fact]
+    public void Pre_resolve_follows_the_value_inside_default_parentheses()
+    {
+        var c = ConfigParser.Parse("\tExclusions pre-resolve: Default (off)\n");
+
+        Assert.False(c.ExclusionsPreresolve);
+    }
+
+    // Старый CLI не печатает этих меток — остаются значения по умолчанию.
+    [Fact]
+    public void Missing_exclusion_detection_and_tun_interface_labels_keep_defaults()
+    {
+        var c = ConfigParser.Parse(Sample);
+
+        Assert.False(c.ExclusionsTcpEarlyAck);
+        Assert.True(c.ExclusionsPreresolve);
+        Assert.Equal(50, c.ExclusionsPreresolveMaxQueries);
+        Assert.Null(c.ExclusionsScannablePorts);
+        Assert.Null(c.TunDeviceName);
+        Assert.False(c.TunDeviceNameUseExisting);
+    }
 }

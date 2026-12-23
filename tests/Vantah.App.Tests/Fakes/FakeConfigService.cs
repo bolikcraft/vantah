@@ -123,6 +123,24 @@ public sealed class FakeConfigService(VpnConfig? current = null) : IConfigServic
     public Task<VpnConfig> SetBoundIfOverrideAsync(string iface, CancellationToken ct = default) =>
         Record($"set-bound-if-override:{iface}");
 
+    public Task<VpnConfig> SetExclusionsTcpEarlyAckAsync(bool on, CancellationToken ct = default) =>
+        Record($"set-exclusions-tcp-early-ack:{on}");
+
+    public Task<VpnConfig> SetExclusionsPreresolveAsync(bool on, CancellationToken ct = default) =>
+        Record($"set-exclusions-preresolve:{on}");
+
+    public Task<VpnConfig> SetExclusionsPreresolveMaxQueriesAsync(int count, CancellationToken ct = default) =>
+        Record($"set-exclusions-preresolve-max-queries:{count}");
+
+    public Task<VpnConfig> SetExclusionsScannablePortsAsync(string ports, CancellationToken ct = default) =>
+        Record($"set-exclusions-scannable-ports:{ports}");
+
+    public Task<VpnConfig> SetTunDeviceNameAsync(string name, CancellationToken ct = default) =>
+        Record($"set-tun-device-name:{name}");
+
+    public Task<VpnConfig> SetTunDeviceNameUseExistingAsync(bool on, CancellationToken ct = default) =>
+        Record($"set-tun-device-name-use-existing:{on}");
+
     public Task<string> CreateRouteScriptAsync(CancellationToken ct = default)
     {
         Calls.Add("create-route-script");

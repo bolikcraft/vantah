@@ -103,6 +103,24 @@ public sealed class ConfigService(ICliRunner cli) : IConfigService
     public Task<VpnConfig> SetBoundIfOverrideAsync(string iface, CancellationToken ct = default) =>
         ApplyAsync(["config", "set-bound-if-override", iface], ct);
 
+    public Task<VpnConfig> SetExclusionsTcpEarlyAckAsync(bool on, CancellationToken ct = default) =>
+        ApplyAsync(["config", "set-exclusions-tcp-early-ack", OnOff(on)], ct);
+
+    public Task<VpnConfig> SetExclusionsPreresolveAsync(bool on, CancellationToken ct = default) =>
+        ApplyAsync(["config", "set-exclusions-preresolve", OnOff(on)], ct);
+
+    public Task<VpnConfig> SetExclusionsPreresolveMaxQueriesAsync(int count, CancellationToken ct = default) =>
+        ApplyAsync(["config", "set-exclusions-preresolve-max-queries", count.ToString()], ct);
+
+    public Task<VpnConfig> SetExclusionsScannablePortsAsync(string ports, CancellationToken ct = default) =>
+        ApplyAsync(["config", "set-exclusions-scannable-ports", ports], ct);
+
+    public Task<VpnConfig> SetTunDeviceNameAsync(string name, CancellationToken ct = default) =>
+        ApplyAsync(["config", "set-tun-device-name", name], ct);
+
+    public Task<VpnConfig> SetTunDeviceNameUseExistingAsync(bool on, CancellationToken ct = default) =>
+        ApplyAsync(["config", "set-tun-device-name-use-existing", OnOff(on)], ct);
+
     public async Task<string> CreateRouteScriptAsync(CancellationToken ct = default)
     {
         var r = await cli.RunAsync(["config", "create-route-script"], Timeout, ct);

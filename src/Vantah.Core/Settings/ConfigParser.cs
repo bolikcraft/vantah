@@ -23,6 +23,9 @@ public static partial class ConfigParser
             map[line[..idx].Trim()] = line[(idx + 1)..].Trim();
         }
 
+        var scannablePorts = Get(map, "Exclusions scannable ports");
+        var preResolve = Get(map, "Exclusions pre-resolve");
+
         return new VpnConfig
         {
             DataDirectory             = NullIfEmpty(Get(map, "Data directory")),
@@ -42,11 +45,37 @@ public static partial class ConfigParser
             DebugLogging              = ParseBool(Get(map, "Debug logging")),
             ShowNotifications         = ParseBool(Get(map, "Show notifications")),
             OutboundInterfaceOverride = ParseOverride(Get(map, "Outbound interface override")),
+            ExclusionsTcpEarlyAck          =
+                ParseBool(Get(map, "Exclusions TCP early ACK")),
+            ExclusionsPreresolve           =
+                IsBareDefault(preResolve) || ParseBool(preResolve),
+            ExclusionsPreresolveMaxQueries =
+                ParseInt(Get(map, "Exclusions pre-resolve max queries"), 50),
+            ExclusionsScannablePorts       =
+                IsDefault(scannablePorts) ? null : Unwrap(scannablePorts),
+            TunDeviceName                  =
+                ParseTunDeviceName(Get(map, "TUN interface name")),
+            TunDeviceNameUseExisting       =
+                ParseBool(Get(map, "Use existing TUN interface")),
         };
     }
 
     private static string? Get(IReadOnlyDictionary<string, string> m, string key) =>
         m.TryGetValue(key, out var v) ? v : null;
+
+    // Смотрим на сырое значение: после снятия скобок список по умолчанию неотличим от заданного.
+    private static bool IsDefault(string? v) =>
+        string.IsNullOrWhiteSpace(v) || v.Trim().StartsWith("Default", StringComparison.OrdinalIgnoreCase);
+
+    // Default (on) — заданное значение, а не умолчание: смотрим внутрь скобок.
+    private static bool IsBareDefault(string? v) =>
+        string.IsNullOrWhiteSpace(v) || (IsDefault(v) && Unwrap(v) == v.Trim());
+
+    private static string? ParseTunDeviceName(string? v)
+    {
+        var u = Unwrap(v);
+        return IsDefault(v) || u.Equals("not set", StringComparison.OrdinalIgnoreCase) ? null : u;
+    }
 
     private static string Unwrap(string? v)
     {

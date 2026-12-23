@@ -22,6 +22,12 @@ public sealed record VpnConfig
     public bool DebugLogging { get; init; }
     public bool ShowNotifications { get; init; }
     public string? OutboundInterfaceOverride { get; init; }
+    public bool ExclusionsTcpEarlyAck { get; init; }
+    public bool ExclusionsPreresolve { get; init; } = true;
+    public int ExclusionsPreresolveMaxQueries { get; init; } = 50;
+    public string? ExclusionsScannablePorts { get; init; }
+    public string? TunDeviceName { get; init; }
+    public bool TunDeviceNameUseExisting { get; init; }
 
     // "DNS upstream: Default (provided by AdGuard VPN)" — апстрим не задан, работают серверы AdGuard.
     public bool DnsIsDefault =>
