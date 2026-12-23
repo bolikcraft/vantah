@@ -636,4 +636,52 @@
   <data name="Settings_KillSwitchHelp" xml:space="preserve">
     <value>При обрыве связи VPN переподключается автоматически (флаг --boot). Это не блокировка трафика: между обрывом и переподключением возможна кратковременная утечка. Настройка применяется при следующем подключении.</value>
   </data>
+  <data name="Settings_ExclusionsDetectionSection" xml:space="preserve">
+    <value>Распознавание сайтов для исключений</value>
+  </data>
+  <data name="Settings_ExclusionsTcpEarlyAck" xml:space="preserve">
+    <value>Раннее подтверждение TCP для исключений</value>
+  </data>
+  <data name="Settings_ExclusionsTcpEarlyAckHelp" xml:space="preserve">
+    <value>Читать имя сайта из TLS-рукопожатия до настоящего соединения. Помогает исключениям работать, пока кэш сайтов пуст.</value>
+  </data>
+  <data name="Settings_ExclusionsPreresolve" xml:space="preserve">
+    <value>Определять адреса исключений заранее</value>
+  </data>
+  <data name="Settings_ExclusionsPreresolveHelp" xml:space="preserve">
+    <value>После изменения списка исключений определять адреса его сайтов в фоне, чтобы кэш был готов заранее.</value>
+  </data>
+  <data name="Settings_ExclusionsPreresolveMax" xml:space="preserve">
+    <value>Сколько сайтов исключений определять заранее</value>
+  </data>
+  <data name="Settings_ExclusionsScannablePorts" xml:space="preserve">
+    <value>Порты для распознавания сайтов</value>
+  </data>
+  <data name="Settings_ExclusionsScannablePortsPlaceholder" xml:space="preserve">
+    <value>443,80,8080,8008,853</value>
+  </data>
+  <data name="Settings_TunInterfaceSection" xml:space="preserve">
+    <value>TUN-интерфейс</value>
+  </data>
+  <data name="Settings_TunDeviceName" xml:space="preserve">
+    <value>Имя интерфейса</value>
+  </data>
+  <data name="Settings_TunDeviceNamePlaceholder" xml:space="preserve">
+    <value>напр. tun0 (пусто — по умолчанию)</value>
+  </data>
+  <data name="Settings_TunUseExisting" xml:space="preserve">
+    <value>Использовать существующий интерфейс</value>
+  </data>
+  <data name="Settings_TunUseExistingHelp" xml:space="preserve">
+    <value>Подключаться к интерфейсу, который уже существует с этим именем, вместо создания нового. Только в Linux. Имя должно быть задано.</value>
+  </data>
+  <data name="Settings_ErrorInvalidCount" xml:space="preserve">
+    <value>Число должно быть целым от 0 до 65535 (0 — по умолчанию)</value>
+  </data>
+  <data name="Settings_ErrorInvalidPorts" xml:space="preserve">
+    <value>Порты — числа от 1 до 65535 через запятую или диапазоны вида 8000-8080</value>
+  </data>
+  <data name="Settings_ErrorInvalidTunName" xml:space="preserve">
+    <value>Имя интерфейса — от 1 до 15 символов: буквы, цифры, точка, дефис или подчёркивание</value>
+  </data>
 </root>

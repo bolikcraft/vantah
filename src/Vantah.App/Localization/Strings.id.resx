@@ -636,4 +636,52 @@
   <data name="Settings_KillSwitchHelp" xml:space="preserve">
     <value>Jika VPN terputus, koneksi tersambung kembali secara otomatis (flag --boot). Ini tidak memblokir lalu lintas: kebocoran singkat mungkin terjadi antara putus dan sambung ulang. Berlaku pada koneksi berikutnya.</value>
   </data>
+  <data name="Settings_ExclusionsDetectionSection" xml:space="preserve">
+    <value>Deteksi situs untuk pengecualian</value>
+  </data>
+  <data name="Settings_ExclusionsTcpEarlyAck" xml:space="preserve">
+    <value>ACK TCP dini untuk pengecualian</value>
+  </data>
+  <data name="Settings_ExclusionsTcpEarlyAckHelp" xml:space="preserve">
+    <value>Membaca nama situs dari handshake TLS sebelum koneksi yang sebenarnya. Membantu pengecualian tetap bekerja saat cache situs kosong.</value>
+  </data>
+  <data name="Settings_ExclusionsPreresolve" xml:space="preserve">
+    <value>Resolusi awal situs pengecualian</value>
+  </data>
+  <data name="Settings_ExclusionsPreresolveHelp" xml:space="preserve">
+    <value>Setelah daftar pengecualian berubah, alamat situsnya dicari di latar belakang agar cache siap lebih awal.</value>
+  </data>
+  <data name="Settings_ExclusionsPreresolveMax" xml:space="preserve">
+    <value>Jumlah situs pengecualian yang diresolusi lebih awal</value>
+  </data>
+  <data name="Settings_ExclusionsScannablePorts" xml:space="preserve">
+    <value>Port untuk deteksi situs</value>
+  </data>
+  <data name="Settings_ExclusionsScannablePortsPlaceholder" xml:space="preserve">
+    <value>443,80,8080,8008,853</value>
+  </data>
+  <data name="Settings_TunInterfaceSection" xml:space="preserve">
+    <value>Antarmuka TUN</value>
+  </data>
+  <data name="Settings_TunDeviceName" xml:space="preserve">
+    <value>Nama antarmuka</value>
+  </data>
+  <data name="Settings_TunDeviceNamePlaceholder" xml:space="preserve">
+    <value>mis. tun0 (kosong — bawaan)</value>
+  </data>
+  <data name="Settings_TunUseExisting" xml:space="preserve">
+    <value>Gunakan antarmuka yang sudah ada</value>
+  </data>
+  <data name="Settings_TunUseExistingHelp" xml:space="preserve">
+    <value>Terhubung ke antarmuka yang sudah ada dengan nama ini alih-alih membuat yang baru. Hanya Linux. Nama harus diisi.</value>
+  </data>
+  <data name="Settings_ErrorInvalidCount" xml:space="preserve">
+    <value>Angka harus berupa bilangan bulat antara 0 dan 65535 (0 — bawaan)</value>
+  </data>
+  <data name="Settings_ErrorInvalidPorts" xml:space="preserve">
+    <value>Port harus berupa angka 1 sampai 65535, dipisahkan koma, atau rentang seperti 8000-8080</value>
+  </data>
+  <data name="Settings_ErrorInvalidTunName" xml:space="preserve">
+    <value>Nama antarmuka harus 1 sampai 15 karakter: huruf, angka, titik, tanda hubung, atau garis bawah</value>
+  </data>
 </root>

@@ -636,4 +636,52 @@
   <data name="Settings_KillSwitchHelp" xml:space="preserve">
     <value>VPN koptuğunda bağlantı otomatik olarak yeniden kurulur (--boot bayrağı). Trafiği engellemez: kopma ile yeniden bağlanma arasında kısa bir sızıntı olabilir. Sonraki bağlantıda geçerli olur.</value>
   </data>
+  <data name="Settings_ExclusionsDetectionSection" xml:space="preserve">
+    <value>İstisnalar için site algılama</value>
+  </data>
+  <data name="Settings_ExclusionsTcpEarlyAck" xml:space="preserve">
+    <value>İstisnalar için erken TCP ACK</value>
+  </data>
+  <data name="Settings_ExclusionsTcpEarlyAckHelp" xml:space="preserve">
+    <value>Gerçek bağlantıdan önce site adını TLS el sıkışmasından okur. Site önbelleği boşken istisnaların çalışmasına yardımcı olur.</value>
+  </data>
+  <data name="Settings_ExclusionsPreresolve" xml:space="preserve">
+    <value>İstisna sitelerini önceden çözümle</value>
+  </data>
+  <data name="Settings_ExclusionsPreresolveHelp" xml:space="preserve">
+    <value>İstisna listesi değiştikten sonra sitelerinin adresleri arka planda sorgulanır, böylece önbellek erken hazır olur.</value>
+  </data>
+  <data name="Settings_ExclusionsPreresolveMax" xml:space="preserve">
+    <value>Kaç istisna sitesinin önceden çözümleneceği</value>
+  </data>
+  <data name="Settings_ExclusionsScannablePorts" xml:space="preserve">
+    <value>Site algılama için portlar</value>
+  </data>
+  <data name="Settings_ExclusionsScannablePortsPlaceholder" xml:space="preserve">
+    <value>443,80,8080,8008,853</value>
+  </data>
+  <data name="Settings_TunInterfaceSection" xml:space="preserve">
+    <value>TUN arayüzü</value>
+  </data>
+  <data name="Settings_TunDeviceName" xml:space="preserve">
+    <value>Arayüz adı</value>
+  </data>
+  <data name="Settings_TunDeviceNamePlaceholder" xml:space="preserve">
+    <value>örn. tun0 (boş — varsayılan)</value>
+  </data>
+  <data name="Settings_TunUseExisting" xml:space="preserve">
+    <value>Mevcut bir arayüz kullan</value>
+  </data>
+  <data name="Settings_TunUseExistingHelp" xml:space="preserve">
+    <value>Yeni bir arayüz oluşturmak yerine bu adla zaten var olan arayüze bağlan. Yalnızca Linux. Ad belirtilmelidir.</value>
+  </data>
+  <data name="Settings_ErrorInvalidCount" xml:space="preserve">
+    <value>Sayı 0 ile 65535 arasında tam sayı olmalıdır (0 — varsayılan)</value>
+  </data>
+  <data name="Settings_ErrorInvalidPorts" xml:space="preserve">
+    <value>Portlar 1 ile 65535 arasında sayılar olmalı, virgülle ayrılır veya 8000-8080 gibi aralıklar verilir</value>
+  </data>
+  <data name="Settings_ErrorInvalidTunName" xml:space="preserve">
+    <value>Arayüz adı 1 ile 15 karakter olmalı: harf, rakam, nokta, tire veya alt çizgi</value>
+  </data>
 </root>

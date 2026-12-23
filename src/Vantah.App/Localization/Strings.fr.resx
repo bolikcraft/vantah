@@ -636,4 +636,52 @@
   <data name="Settings_KillSwitchHelp" xml:space="preserve">
     <value>En cas de coupure, le VPN se reconnecte automatiquement (option --boot). Cela ne bloque pas le trafic : une brève fuite est possible entre la coupure et la reconnexion. Prend effet à la prochaine connexion.</value>
   </data>
+  <data name="Settings_ExclusionsDetectionSection" xml:space="preserve">
+    <value>Détection des sites pour les exclusions</value>
+  </data>
+  <data name="Settings_ExclusionsTcpEarlyAck" xml:space="preserve">
+    <value>ACK TCP anticipé pour les exclusions</value>
+  </data>
+  <data name="Settings_ExclusionsTcpEarlyAckHelp" xml:space="preserve">
+    <value>Lit le nom du site dans la poignée de main TLS avant la connexion réelle. Aide les exclusions à fonctionner quand le cache des sites est vide.</value>
+  </data>
+  <data name="Settings_ExclusionsPreresolve" xml:space="preserve">
+    <value>Résoudre à l'avance les sites d'exclusion</value>
+  </data>
+  <data name="Settings_ExclusionsPreresolveHelp" xml:space="preserve">
+    <value>Après un changement de la liste d'exclusions, les adresses de ses sites sont résolues en arrière-plan pour que le cache soit prêt plus tôt.</value>
+  </data>
+  <data name="Settings_ExclusionsPreresolveMax" xml:space="preserve">
+    <value>Combien de sites d'exclusion résoudre à l'avance</value>
+  </data>
+  <data name="Settings_ExclusionsScannablePorts" xml:space="preserve">
+    <value>Ports pour la détection des sites</value>
+  </data>
+  <data name="Settings_ExclusionsScannablePortsPlaceholder" xml:space="preserve">
+    <value>443,80,8080,8008,853</value>
+  </data>
+  <data name="Settings_TunInterfaceSection" xml:space="preserve">
+    <value>Interface TUN</value>
+  </data>
+  <data name="Settings_TunDeviceName" xml:space="preserve">
+    <value>Nom de l'interface</value>
+  </data>
+  <data name="Settings_TunDeviceNamePlaceholder" xml:space="preserve">
+    <value>ex. tun0 (vide — par défaut)</value>
+  </data>
+  <data name="Settings_TunUseExisting" xml:space="preserve">
+    <value>Utiliser une interface existante</value>
+  </data>
+  <data name="Settings_TunUseExistingHelp" xml:space="preserve">
+    <value>Se connecter à l'interface qui existe déjà sous ce nom au lieu d'en créer une nouvelle. Linux uniquement. Le nom doit être défini.</value>
+  </data>
+  <data name="Settings_ErrorInvalidCount" xml:space="preserve">
+    <value>Le nombre doit être un entier entre 0 et 65535 (0 — par défaut)</value>
+  </data>
+  <data name="Settings_ErrorInvalidPorts" xml:space="preserve">
+    <value>Les ports doivent être des nombres de 1 à 65535, séparés par des virgules, ou des plages comme 8000-8080</value>
+  </data>
+  <data name="Settings_ErrorInvalidTunName" xml:space="preserve">
+    <value>Le nom de l'interface doit faire de 1 à 15 caractères : lettres, chiffres, point, tiret ou trait de soulignement</value>
+  </data>
 </root>

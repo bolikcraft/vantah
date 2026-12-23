@@ -636,4 +636,52 @@
   <data name="Settings_KillSwitchHelp" xml:space="preserve">
     <value>Bei Verbindungsabbruch verbindet sich das VPN automatisch neu (Flag --boot). Der Datenverkehr wird nicht blockiert: zwischen Abbruch und Neuverbindung ist ein kurzes Leck möglich. Wird bei der nächsten Verbindung wirksam.</value>
   </data>
+  <data name="Settings_ExclusionsDetectionSection" xml:space="preserve">
+    <value>Website-Erkennung für Ausnahmen</value>
+  </data>
+  <data name="Settings_ExclusionsTcpEarlyAck" xml:space="preserve">
+    <value>Frühes TCP-ACK für Ausnahmen</value>
+  </data>
+  <data name="Settings_ExclusionsTcpEarlyAckHelp" xml:space="preserve">
+    <value>Liest den Namen der Website schon beim TLS-Handshake, vor der echten Verbindung. Dadurch funktionieren Ausnahmen auch, solange der Website-Cache leer ist.</value>
+  </data>
+  <data name="Settings_ExclusionsPreresolve" xml:space="preserve">
+    <value>Ausnahme-Websites im Voraus auflösen</value>
+  </data>
+  <data name="Settings_ExclusionsPreresolveHelp" xml:space="preserve">
+    <value>Nach einer Änderung der Ausnahmenliste werden die Adressen ihrer Websites im Hintergrund nachgeschlagen, damit der Cache früh bereit ist.</value>
+  </data>
+  <data name="Settings_ExclusionsPreresolveMax" xml:space="preserve">
+    <value>Wie viele Ausnahme-Websites im Voraus aufgelöst werden</value>
+  </data>
+  <data name="Settings_ExclusionsScannablePorts" xml:space="preserve">
+    <value>Ports für die Website-Erkennung</value>
+  </data>
+  <data name="Settings_ExclusionsScannablePortsPlaceholder" xml:space="preserve">
+    <value>443,80,8080,8008,853</value>
+  </data>
+  <data name="Settings_TunInterfaceSection" xml:space="preserve">
+    <value>TUN-Schnittstelle</value>
+  </data>
+  <data name="Settings_TunDeviceName" xml:space="preserve">
+    <value>Schnittstellenname</value>
+  </data>
+  <data name="Settings_TunDeviceNamePlaceholder" xml:space="preserve">
+    <value>z. B. tun0 (leer — Standard)</value>
+  </data>
+  <data name="Settings_TunUseExisting" xml:space="preserve">
+    <value>Vorhandene Schnittstelle verwenden</value>
+  </data>
+  <data name="Settings_TunUseExistingHelp" xml:space="preserve">
+    <value>Mit der Schnittstelle verbinden, die unter diesem Namen bereits existiert, statt eine neue zu erstellen. Nur Linux. Der Name muss gesetzt sein.</value>
+  </data>
+  <data name="Settings_ErrorInvalidCount" xml:space="preserve">
+    <value>Die Zahl muss eine ganze Zahl zwischen 0 und 65535 sein (0 — Standard)</value>
+  </data>
+  <data name="Settings_ErrorInvalidPorts" xml:space="preserve">
+    <value>Ports müssen Zahlen von 1 bis 65535 sein, durch Kommas getrennt, oder Bereiche wie 8000-8080</value>
+  </data>
+  <data name="Settings_ErrorInvalidTunName" xml:space="preserve">
+    <value>Der Schnittstellenname muss 1 bis 15 Zeichen haben: Buchstaben, Ziffern, Punkt, Bindestrich oder Unterstrich</value>
+  </data>
 </root>

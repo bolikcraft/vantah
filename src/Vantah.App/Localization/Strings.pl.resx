@@ -636,4 +636,52 @@
   <data name="Settings_KillSwitchHelp" xml:space="preserve">
     <value>Po zerwaniu połączenia VPN łączy się ponownie automatycznie (flaga --boot). Nie blokuje ruchu: między zerwaniem a ponownym połączeniem możliwy jest krótki wyciek. Działa przy następnym połączeniu.</value>
   </data>
+  <data name="Settings_ExclusionsDetectionSection" xml:space="preserve">
+    <value>Wykrywanie stron dla wykluczeń</value>
+  </data>
+  <data name="Settings_ExclusionsTcpEarlyAck" xml:space="preserve">
+    <value>Wczesne ACK TCP dla wykluczeń</value>
+  </data>
+  <data name="Settings_ExclusionsTcpEarlyAckHelp" xml:space="preserve">
+    <value>Odczytuje nazwę strony z negocjacji TLS przed właściwym połączeniem. Pomaga wykluczeniom działać, gdy pamięć podręczna stron jest pusta.</value>
+  </data>
+  <data name="Settings_ExclusionsPreresolve" xml:space="preserve">
+    <value>Wcześniejsze rozwiązywanie stron wykluczonych</value>
+  </data>
+  <data name="Settings_ExclusionsPreresolveHelp" xml:space="preserve">
+    <value>Po zmianie listy wykluczeń adresy jej stron są wyszukiwane w tle, żeby pamięć podręczna była gotowa wcześniej.</value>
+  </data>
+  <data name="Settings_ExclusionsPreresolveMax" xml:space="preserve">
+    <value>Ile stron wykluczonych rozwiązywać z wyprzedzeniem</value>
+  </data>
+  <data name="Settings_ExclusionsScannablePorts" xml:space="preserve">
+    <value>Porty do wykrywania stron</value>
+  </data>
+  <data name="Settings_ExclusionsScannablePortsPlaceholder" xml:space="preserve">
+    <value>443,80,8080,8008,853</value>
+  </data>
+  <data name="Settings_TunInterfaceSection" xml:space="preserve">
+    <value>Interfejs TUN</value>
+  </data>
+  <data name="Settings_TunDeviceName" xml:space="preserve">
+    <value>Nazwa interfejsu</value>
+  </data>
+  <data name="Settings_TunDeviceNamePlaceholder" xml:space="preserve">
+    <value>np. tun0 (puste — domyślny)</value>
+  </data>
+  <data name="Settings_TunUseExisting" xml:space="preserve">
+    <value>Użyj istniejącego interfejsu</value>
+  </data>
+  <data name="Settings_TunUseExistingHelp" xml:space="preserve">
+    <value>Łączy z interfejsem, który już istnieje pod tę nazwą, zamiast tworzyć nowy. Tylko Linux. Nazwa musi być ustawiona.</value>
+  </data>
+  <data name="Settings_ErrorInvalidCount" xml:space="preserve">
+    <value>Liczba musi być całkowita i mieścić się w zakresie od 0 do 65535 (0 — domyślnie)</value>
+  </data>
+  <data name="Settings_ErrorInvalidPorts" xml:space="preserve">
+    <value>Porty muszą być liczbami od 1 do 65535 oddzielonymi przecinkami lub zakresami takimi jak 8000-8080</value>
+  </data>
+  <data name="Settings_ErrorInvalidTunName" xml:space="preserve">
+    <value>Nazwa interfejsu musi mieć od 1 do 15 znaków: litery, cyfry, kropka, łącznik lub podkreślenie</value>
+  </data>
 </root>

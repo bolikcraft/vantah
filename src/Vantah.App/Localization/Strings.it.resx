@@ -636,4 +636,52 @@
   <data name="Settings_KillSwitchHelp" xml:space="preserve">
     <value>Se la VPN cade, la connessione si ristabilisce automaticamente (flag --boot). Non blocca il traffico: tra la caduta e la riconnessione è possibile una breve perdita. Si applica alla prossima connessione.</value>
   </data>
+  <data name="Settings_ExclusionsDetectionSection" xml:space="preserve">
+    <value>Rilevamento dei siti per le esclusioni</value>
+  </data>
+  <data name="Settings_ExclusionsTcpEarlyAck" xml:space="preserve">
+    <value>ACK TCP anticipato per le esclusioni</value>
+  </data>
+  <data name="Settings_ExclusionsTcpEarlyAckHelp" xml:space="preserve">
+    <value>Legge il nome del sito dal handshake TLS prima della connessione reale. Aiuta le esclusioni a funzionare mentre la cache dei siti è vuota.</value>
+  </data>
+  <data name="Settings_ExclusionsPreresolve" xml:space="preserve">
+    <value>Risolvi in anticipo i siti da escludere</value>
+  </data>
+  <data name="Settings_ExclusionsPreresolveHelp" xml:space="preserve">
+    <value>Dopo una modifica dell'elenco delle esclusioni, gli indirizzi dei suoi siti vengono cercati in background, così la cache è pronta in anticipo.</value>
+  </data>
+  <data name="Settings_ExclusionsPreresolveMax" xml:space="preserve">
+    <value>Quanti siti da escludere risolvere in anticipo</value>
+  </data>
+  <data name="Settings_ExclusionsScannablePorts" xml:space="preserve">
+    <value>Porte per il rilevamento dei siti</value>
+  </data>
+  <data name="Settings_ExclusionsScannablePortsPlaceholder" xml:space="preserve">
+    <value>443,80,8080,8008,853</value>
+  </data>
+  <data name="Settings_TunInterfaceSection" xml:space="preserve">
+    <value>Interfaccia TUN</value>
+  </data>
+  <data name="Settings_TunDeviceName" xml:space="preserve">
+    <value>Nome dell'interfaccia</value>
+  </data>
+  <data name="Settings_TunDeviceNamePlaceholder" xml:space="preserve">
+    <value>es. tun0 (vuoto — predefinito)</value>
+  </data>
+  <data name="Settings_TunUseExisting" xml:space="preserve">
+    <value>Usa un'interfaccia esistente</value>
+  </data>
+  <data name="Settings_TunUseExistingHelp" xml:space="preserve">
+    <value>Connetti all'interfaccia che esiste già con questo nome invece di crearne una nuova. Solo Linux. Il nome deve essere impostato.</value>
+  </data>
+  <data name="Settings_ErrorInvalidCount" xml:space="preserve">
+    <value>Il numero deve essere un intero tra 0 e 65535 (0 — predefinito)</value>
+  </data>
+  <data name="Settings_ErrorInvalidPorts" xml:space="preserve">
+    <value>Le porte devono essere numeri da 1 a 65535, separati da virgole, o intervalli come 8000-8080</value>
+  </data>
+  <data name="Settings_ErrorInvalidTunName" xml:space="preserve">
+    <value>Il nome dell'interfaccia deve avere da 1 a 15 caratteri: lettere, cifre, punto, trattino o trattino basso</value>
+  </data>
 </root>
