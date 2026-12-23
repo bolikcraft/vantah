@@ -17,7 +17,7 @@ public sealed class CliUpdater(ICliRunner cli) : ICliUpdater
         var outcome = r.ExitCode switch
         {
             0 => UpdateOutcome.Updated,
-            AlreadyLatest.ExitCode when AlreadyLatest.IsLatest(r.ExitCode, output) =>
+            AlreadyLatest.ExitCode when AlreadyLatest.IsLatest(AlreadyLatest.ExitCode, output) =>
                 UpdateOutcome.AlreadyLatest,
             _ => UpdateOutcome.Failed,
         };
