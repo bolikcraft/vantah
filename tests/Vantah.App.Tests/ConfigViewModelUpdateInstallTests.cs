@@ -1,3 +1,4 @@
+using Avalonia.Headless.XUnit;
 using Vantah.App.Tests.Fakes;
 using Vantah.App.ViewModels;
 using Vantah.Core.Localization;
@@ -5,6 +6,11 @@ using Vantah.Core.State;
 using Vantah.Core.Update;
 using Xunit;
 
+/// <summary>
+/// Тест ждёт работу вьюмодели, которая выполняется на UI-потоке. Экранный тест идёт на потоке
+/// диспетчера, и работа выполняется сразу. Обычный [Fact] мог ждать её вечно: между тестами
+/// диспетчер мог достаться фоновому потоку, который очередь не прокачивает.
+/// </summary>
 public class ConfigViewModelUpdateInstallTests
 {
     private static ConfigViewModel Vm(FakeCliUpdater updater) =>
@@ -14,7 +20,7 @@ public class ConfigViewModelUpdateInstallTests
             new FakeLogExporter(), () => Task.FromResult<string?>(null),
             updater: updater);
 
-    [Fact]
+    [AvaloniaFact]
     public async Task Successful_install_hides_banner_and_runs_updater()
     {
         var updater = new FakeCliUpdater(new UpdateResult(UpdateOutcome.Updated, "done"));
