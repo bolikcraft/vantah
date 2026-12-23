@@ -40,4 +40,25 @@ public class UpdateCheckerTests
         Assert.Equal(AppErrorCode.CliOutput, ex.Error.Code);
         Assert.Equal("Unable to check for updates", ex.Error.Argument);
     }
+
+    [Fact]
+    public async Task Exit_17_with_the_latest_notice_means_latest()
+    {
+        var cli = new FakeCliRunner().Enqueue(new CliResult(17, "You are using the latest version", ""));
+
+        var s = await new UpdateChecker(cli).CheckAsync();
+
+        Assert.True(s.IsLatest);
+        Assert.Null(s.LatestVersion);
+    }
+
+    [Fact]
+    public async Task Exit_17_with_empty_output_means_latest()
+    {
+        var cli = new FakeCliRunner().Enqueue(new CliResult(17, "", ""));
+
+        var s = await new UpdateChecker(cli).CheckAsync();
+
+        Assert.True(s.IsLatest);
+    }
 }
