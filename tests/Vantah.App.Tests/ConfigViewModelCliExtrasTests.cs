@@ -3,6 +3,7 @@ using Vantah.App.Localization;
 using Vantah.App.Tests.Fakes;
 using Vantah.App.ViewModels;
 using Vantah.Core.Autostart;
+using Vantah.Core.Errors;
 using Vantah.Core.Models;
 using Vantah.Core.Settings;
 using Vantah.Core.State;
@@ -178,5 +179,27 @@ public class ConfigViewModelCliExtrasTests
 
         Assert.DoesNotContain(svc.Calls, c => c.StartsWith("set-tun-device-name:"));
         Assert.Equal(Localizer.Instance[LocKeys.Settings_ErrorInvalidTunName], vm.Error);
+    }
+
+    // CLI отверг команду: тумблер возвращается к значению из последнего прочитанного конфига.
+    [AvaloniaFact]
+    public async Task Toggles_return_to_the_cli_value_when_it_rejects_the_change()
+    {
+        var svc = new FakeConfigService { SetError = new ConfigCommandException(AppError.Cli("CLI rejected")) };
+        var vm = MakeVm(svc);
+        await vm.LoadTask;
+
+        vm.ExclusionsTcpEarlyAck = true;
+        vm.ExclusionsPreresolve = false;
+        vm.TunDeviceNameUseExisting = true;
+
+        Assert.False(vm.ExclusionsTcpEarlyAck);
+        Assert.True(vm.ExclusionsPreresolve);
+        Assert.False(vm.TunDeviceNameUseExisting);
+        // Команда уходит один раз: возврат тумблера не отправляет её снова.
+        Assert.Equal(1, svc.Calls.Count(c => c == "set-exclusions-tcp-early-ack:True"));
+        Assert.Equal(1, svc.Calls.Count(c => c == "set-exclusions-preresolve:False"));
+        Assert.Equal(1, svc.Calls.Count(c => c == "set-tun-device-name-use-existing:True"));
+        Assert.NotNull(vm.Error);
     }
 }

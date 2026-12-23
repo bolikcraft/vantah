@@ -53,6 +53,9 @@ public partial class ConfigViewModel : ErrorAwareViewModel, IReloadableSection
     // тут же отправила бы обратно в CLI всё, что только что из него прочитали.
     private bool _loading;
 
+    // Последний прочитанный из CLI конфиг: к нему возвращаем тумблер, если CLI отверг команду.
+    private VpnConfig _last = new();
+
     public ConfigViewModel(
         IConfigService config,
         AppStateStore store,
@@ -393,6 +396,7 @@ public partial class ConfigViewModel : ErrorAwareViewModel, IReloadableSection
 
     private void Apply(VpnConfig c)
     {
+        _last = c;
         _loading = true;
         try
         {
@@ -449,13 +453,16 @@ public partial class ConfigViewModel : ErrorAwareViewModel, IReloadableSection
         AutoApply(() => _config.SetShowHintsAsync(value));
 
     partial void OnExclusionsTcpEarlyAckChanged(bool value) =>
-        AutoApply(() => _config.SetExclusionsTcpEarlyAckAsync(value));
+        AutoApply(() => _config.SetExclusionsTcpEarlyAckAsync(value),
+            () => ExclusionsTcpEarlyAck = _last.ExclusionsTcpEarlyAck);
 
     partial void OnExclusionsPreresolveChanged(bool value) =>
-        AutoApply(() => _config.SetExclusionsPreresolveAsync(value));
+        AutoApply(() => _config.SetExclusionsPreresolveAsync(value),
+            () => ExclusionsPreresolve = _last.ExclusionsPreresolve);
 
     partial void OnTunDeviceNameUseExistingChanged(bool value) =>
-        AutoApply(() => _config.SetTunDeviceNameUseExistingAsync(value));
+        AutoApply(() => _config.SetTunDeviceNameUseExistingAsync(value),
+            () => TunDeviceNameUseExisting = _last.TunDeviceNameUseExisting);
 
     partial void OnSelectedProtocolChanged(string value) =>
         AutoApply(() => _config.SetProtocolAsync(ParseProtocol(value)));
@@ -480,6 +487,12 @@ public partial class ConfigViewModel : ErrorAwareViewModel, IReloadableSection
     {
         if (_loading) return;
         _ = RunAsync(action);
+    }
+
+    private void AutoApply(Func<Task<VpnConfig>> action, Action restore)
+    {
+        if (_loading) return;
+        _ = RunAsync(action, restore);
     }
 
     [RelayCommand]
@@ -591,7 +604,7 @@ public partial class ConfigViewModel : ErrorAwareViewModel, IReloadableSection
         finally { IsBusy = false; }
     }
 
-    private async Task RunAsync(Func<Task<VpnConfig>> action)
+    private async Task RunAsync(Func<Task<VpnConfig>> action, Action? restore = null)
     {
         if (IsBusy) return;
         IsBusy = true;
@@ -602,8 +615,21 @@ public partial class ConfigViewModel : ErrorAwareViewModel, IReloadableSection
             Apply(await action());
             SetStatus(UiText.Key(LocKeys.Common_Saved));
         }
-        catch (Exception ex) { SetError(ex); }
+        catch (Exception ex)
+        {
+            SetError(ex);
+            if (restore is not null) RestoreWithoutApplying(restore);
+        }
         finally { IsBusy = false; }
+    }
+
+    // Возвращает тумблер к значению из последнего прочитанного конфига: CLI отверг команду.
+    // _loading гасит AutoApply, иначе возврат снова отправил бы команду.
+    private void RestoreWithoutApplying(Action restore)
+    {
+        _loading = true;
+        try { restore(); }
+        finally { _loading = false; }
     }
 
     // Как RunAsync, но действие возвращает текст (create-route-script конфиг не меняет).

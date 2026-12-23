@@ -23,6 +23,9 @@ public sealed class FakeConfigService(VpnConfig? current = null) : IConfigServic
     /// итоге падает, повтор — успешен» без гонки за тем, кто и когда обнулит GetError вручную.</summary>
     public bool FailOnlyOnce { get; set; }
 
+    /// <summary>Чем падает любая запись; null — запись проходит.</summary>
+    public Exception? SetError { get; set; }
+
     /// <summary>Задержать ответ на чтение конфига до <see cref="ReleaseGet"/>.</summary>
     public void HoldGet() =>
         _getGate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -38,7 +41,7 @@ public sealed class FakeConfigService(VpnConfig? current = null) : IConfigServic
     private Task<VpnConfig> Record(string call)
     {
         Calls.Add(call);
-        return Task.FromResult(_current);
+        return SetError is Exception e ? Task.FromException<VpnConfig>(e) : Task.FromResult(_current);
     }
 
     public async Task<VpnConfig> GetAsync(CancellationToken ct = default)
