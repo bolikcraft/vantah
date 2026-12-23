@@ -42,5 +42,8 @@ jobs:
       # (AvaloniaHeadlessPlatformOptions без UseSkia), то есть рисуют в заглушку и не
       # открывают ни одного окна. Ни X-сервера, ни xvfb-run на раннере не нужно —
       # проверено локальным прогоном с погашенными DISPLAY/WAYLAND_DISPLAY.
+      # Таймаут на зависание: тест, ждущий UI-диспетчер без прокачки, иначе висит бесконечно.
       - name: Test
-        run: dotnet test -c Release --no-build --nologo
+        run: >-
+          dotnet test -c Release --no-build --nologo
+          --blame-hang-timeout 10m --blame-hang-dump-type none
