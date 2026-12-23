@@ -164,7 +164,8 @@ commands.
 
 - **Connection.** Connect / disconnect, "fastest location", IP protocol choice
   (IPv4 / IPv6), and an optional kill switch that keeps you protected if the
-  connection drops. Clear progress (`Connecting…` → `Connected`).
+  connection drops. If the CLI process itself stops, Vantah reconnects the
+  tunnel on its own. Clear progress (`Connecting…` → `Connected`).
 - **Locations.** List with ping, search, favorites, and sorting by ping, city,
   country, or country code.
 - **Status and traffic.** Live speed and volume counters, connection history, and
@@ -438,8 +439,11 @@ two polls in a row, Vantah also counts the connection as lost. This silence is
 usual — after a drop with the kill switch on, the CLI starts to recover the
 tunnel and its `status` command hangs. The notification is not immediate,
 because the new state must first stay stable: in this case the message comes
-approximately half a minute after the drop. In exchange, a connection that goes
-down and comes back quickly gives no messages at all.
+approximately half a minute after the drop. If the CLI process itself stops and
+the kill switch is on, Vantah reconnects on its own: five seconds after the
+loss it connects to the last location, and a failed attempt is retried after
+5, 15, 30 and then 60 seconds. In exchange, a connection that goes down and
+comes back quickly gives no messages at all.
 
 **Does Vantah send anything over the network on its own?**
 Only an update check against this repository's GitHub releases page, which can be
