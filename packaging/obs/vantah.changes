@@ -1,4 +1,10 @@
 -------------------------------------------------------------------
+Tue Dec 23 00:00:00 UTC 2026 - bolikcraft <bolikcraft@gmail.com>
+
+- Update to 0.7.4: Vantah uses the native Wayland backend by default in a
+  Wayland session. Set VANTAH_BACKEND=x11 to use X11.
+
+-------------------------------------------------------------------
 Tue Dec 22 00:00:00 UTC 2026 - bolikcraft <bolikcraft@gmail.com>
 
 - Update to 0.7.3: native Wayland backend by VANTAH_BACKEND=wayland.
