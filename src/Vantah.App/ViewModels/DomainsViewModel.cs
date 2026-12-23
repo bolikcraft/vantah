@@ -186,12 +186,21 @@ public partial class DomainsViewModel : ErrorAwareViewModel, IReloadableSection
         {
             IsBusy = true; ClearError();
             await _exclusions.SetModeAsync(target);
-            await ReloadAsync();
+            // CLI уже в новом режиме: прежний список к нему не относится, показывать нечего.
+            var reload = Task.CompletedTask;
+            await UiThread.RunAsync(() =>
+            {
+                _loaded = false;
+                reload = ReloadAsync();
+                _appState.Set(s => s with { ExclusionsMode = target });
+            });
+            await reload;
         }
         catch (Exception ex)
         {
-            // Переключение упало: CLI/_mode остались на прежнем режиме — вернуть радио к нему,
-            // иначе визуально «залипнет» на целевом, а повторный клик того же радио ничего не запустит.
+            // Сбой команды mode: CLI остался в прежнем режиме — вернуть радио к нему, иначе
+            // визуально «залипнет» на целевом, а повторный клик того же радио ничего не запустит.
+            // Ошибки перечитки сюда не попадают: она ловит их сама.
             SetError(ex);
             _switchingMode = true;
             IsGeneral = _mode == SiteExclusionMode.General;
