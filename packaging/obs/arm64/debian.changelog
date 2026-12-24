@@ -1,3 +1,10 @@
+vantah-arm64 (0.8.1-1) unstable; urgency=low
+
+  * Update to 0.8.1: on Wayland, the window no longer stays squeezed after
+    you make it smaller.
+
+ -- bolikcraft <bolikcraft@gmail.com> Thu, 24 Dec 2026 00:00:00 +0000
+
 vantah-arm64 (0.8.0-1) unstable; urgency=low
 
   * Update to 0.8.0: six settings of the CLI in Settings, warnings of the

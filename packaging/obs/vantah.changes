@@ -1,4 +1,10 @@
 -------------------------------------------------------------------
+Thu Dec 24 00:00:00 UTC 2026 - bolikcraft <bolikcraft@gmail.com>
+
+- Update to 0.8.1: on Wayland, the window no longer stays squeezed after
+  you make it smaller.
+
+-------------------------------------------------------------------
 Tue Dec 23 00:00:00 UTC 2026 - bolikcraft <bolikcraft@gmail.com>
 
 - Update to 0.8.0: six settings of the CLI in Settings, warnings of the
