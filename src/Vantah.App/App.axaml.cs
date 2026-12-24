@@ -204,6 +204,7 @@ public partial class App : Application
             {
                 about.DisplayServer = WindowingBackendProbe.Describe(window);
                 WindowingBackendProbe.MarkDrawnFrame(window);
+                ExtraFrameAfterResize.Enable(window);
             };
             // Окно открывает сам лайфтайм — то, что лежит в MainWindow. Со стартом в трей
             // показывать нечего, поэтому при --minimized не назначаем его вовсе.

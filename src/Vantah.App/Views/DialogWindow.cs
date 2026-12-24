@@ -25,6 +25,7 @@ public sealed class DialogWindow : Window
         // сливается с главным — фон у них общий, а рамку окна тёмная тема почти не показывает.
         Classes.Add("dialog");
         Opened += (_, _) => WindowingBackendProbe.MarkDrawnFrame(this);
+        ExtraFrameAfterResize.Enable(this);
         WindowTransparency.Enable(this);
         Width = width;
         Height = height;
