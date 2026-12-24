@@ -97,6 +97,20 @@
   <content_rating type="oars-1.1" />
 
   <releases>
+    <release version="0.8.1" date="2026-12-24">
+      <url type="details">https://github.com/bolikcraft/vantah/releases/tag/v0.8.1</url>
+      <description>
+        <p>Fixed in this release:</p>
+        <ul>
+          <li>On Wayland, the window no longer stays squeezed after you make it smaller. Before, the window showed the old large frame scaled down until the next redraw, up to a few seconds. Now the correct frame comes in about 70 milliseconds.</li>
+        </ul>
+        <p>Notes:</p>
+        <ul>
+          <li>The cause is a defect of Avalonia 12.2.1, the UI library. Vantah requests more frames after each resize to work around it. X11 is not affected.</li>
+          <li>The incorrect frame can still show for about 65 milliseconds when the window changes its size. It is inside the animation of the desktop.</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.8.0" date="2026-12-23">
       <url type="details">https://github.com/bolikcraft/vantah/releases/tag/v0.8.0</url>
       <description>
