@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
+using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Vantah.App.Localization;
@@ -169,27 +170,28 @@ public class TranslatedTextFitsTests
             await config.LoadTask;
             Dispatcher.UIThread.RunJobs();
             Assert.True(config.IsLoaded);
-            var configView = new ConfigView { DataContext = config };
-            CheckView("Настройки", configView);
-
-            // Подсказка kill switch — всплывающая, в раскладку окна не входит. Меряем её текст
-            // с тем же переносом и шрифтом в рамке 320 px. Ширина рамки — допущение теста.
-            // Текст шире рамки обязан в ней переноситься: без переноса MaxWidth обрежет его
-            // до одной строки.
-            var help = configView.GetVisualDescendants().OfType<Control>()
-                .Select(ToolTip.GetTip).OfType<TextBlock>()
-                .Single(t => t.Text == Localizer.Instance[LocKeys.Settings_KillSwitchHelp]);
-            var natural = new TextBlock
+            // Окно настоящего размера, каждая категория, оба режима: скрытую категорию общий обход
+            // не видит, поэтому категории перебираем явным выбором.
+            var configWindow = new Window
             {
-                Text = help.Text, TextWrapping = help.TextWrapping,
-                FontSize = help.FontSize, FontFamily = help.FontFamily,
+                Content = new ConfigView { DataContext = config },
+                Width = MainWindow.SettingsWidth, Height = MainWindow.SettingsHeight,
             };
-            natural.Measure(Size.Infinity);
-            var oneLine = natural.DesiredSize;
-            natural.Measure(new Size(320, double.PositiveInfinity));
-            if (oneLine.Width > 320.5 && natural.DesiredSize.Height < oneLine.Height * 1.5)
-                failures.Add(
-                    $"{code} / Подсказка kill switch: «{help.Text}» не переносится в 320 px");
+            configWindow.Show();
+            foreach (var category in Enum.GetValues<SettingsCategory>())
+                foreach (var socks in new[] { false, true })
+                {
+                    config.IsSocksMode = socks;
+                    config.SelectedCategory = category;
+                    Check($"Настройки ({category}, {(socks ? "SOCKS" : "TUN")})", configWindow);
+                }
+
+            // Справка kill switch — строка под подписью, с переносом.
+            var help = ConfigViewRig.Hint(configWindow,
+                Localizer.Instance[LocKeys.Settings_KillSwitch]);
+            Assert.Equal(Localizer.Instance[LocKeys.Settings_KillSwitchHelp], help.Text);
+            Assert.Equal(TextWrapping.Wrap, help.TextWrapping);
+            configWindow.Close();
 
             var license = LicenseVm();
             await license.LoadTask;

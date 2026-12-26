@@ -34,10 +34,7 @@ public class ConfigViewNotificationsTests
 
     private static ToggleSwitch AlertsSwitch(Window window)
     {
-        var label = Localizer.Instance[LocKeys.Settings_ConnectionAlerts];
-        return window.GetVisualDescendants().OfType<ToggleSwitch>()
-            .Single(t => (t.OnContent as TextBlock)?.Text == label
-                      && (t.OffContent as TextBlock)?.Text == label);
+        return ConfigViewRig.Toggle(window, Localizer.Instance[LocKeys.Settings_ConnectionAlerts]);
     }
 
     [AvaloniaFact]
@@ -69,8 +66,7 @@ public class ConfigViewNotificationsTests
     {
         var (vm, _, _) = Vm();
         await vm.LoadTask;
-        var window = new Window { Content = new ConfigView { DataContext = vm }, Width = 800, Height = 900 };
-        window.Show();
+        var window = ConfigViewRig.Show(vm);
 
         var label = Localizer.Instance[LocKeys.Settings_ConnectionAlerts];
         var help = Localizer.Instance[LocKeys.Settings_ConnectionAlertsHelp];
@@ -79,10 +75,9 @@ public class ConfigViewNotificationsTests
 
         Assert.True(AlertsSwitch(window).IsChecked);
 
-        var hint = window.GetVisualDescendants().OfType<Control>()
-            .Select(ToolTip.GetTip).OfType<TextBlock>()
-            .Single(t => t.Text == help);
-        Assert.NotNull(hint);
+        // Справка — строка под подписью.
+        var hint = ConfigViewRig.Hint(window, label);
+        Assert.Equal(help, hint.Text);
     }
 
     [AvaloniaFact]
@@ -90,8 +85,7 @@ public class ConfigViewNotificationsTests
     {
         var (vm, store, _) = Vm();
         await vm.LoadTask;
-        var window = new Window { Content = new ConfigView { DataContext = vm }, Width = 800, Height = 900 };
-        window.Show();
+        var window = ConfigViewRig.Show(vm);
 
         AlertsSwitch(window).IsChecked = false;
 

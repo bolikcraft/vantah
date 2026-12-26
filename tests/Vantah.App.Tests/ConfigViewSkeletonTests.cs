@@ -1,5 +1,5 @@
+using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Controls.Presenters;
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -40,8 +40,7 @@ public class ConfigViewSkeletonTests
 
     private static Window Show(ConfigViewModel vm)
     {
-        var window = new Window { Content = new ConfigView { DataContext = vm }, Width = 800, Height = 900 };
-        window.Show();
+        var window = ConfigViewRig.Show(vm);
         window.UpdateLayout();
         return window;
     }
@@ -70,9 +69,13 @@ public class ConfigViewSkeletonTests
         var skeleton = Named(window, "ConfigSkeleton");
         Assert.True(skeleton.IsEffectivelyVisible);
         Assert.True(SkeletonTiles(window) > 0);
-        // Силуэт тот же, что у формы: заглушки ложатся в две колонки, а не в столбик.
-        Assert.Equal(2, skeleton.GetVisualDescendants().OfType<ContentPresenter>()
-            .Select(p => p.Bounds.X).Distinct().Count());
+        // Силуэт тот же, что у формы: пять заглушек в колонке навигации и заглушки правее её.
+        // 196 — отступ окна 16 плюс ширина навигации 180.
+        var leftEdges = skeleton.GetVisualDescendants().OfType<Border>()
+            .Where(b => b.Classes.Contains("skeleton"))
+            .Select(b => b.TranslatePoint(new Point(0, 0), window)!.Value.X).ToList();
+        Assert.Equal(5, leftEdges.Count(x => x < 196));
+        Assert.Contains(leftEdges, x => x >= 196);
 
         svc.ReleaseGet();
         await vm.LoadTask;

@@ -366,9 +366,6 @@
   <data name="Settings_ConnectedWarning" xml:space="preserve">
     <value>VPN 已连接。更改设置可能需要重新连接才能生效。</value>
   </data>
-  <data name="Settings_AppearanceSection" xml:space="preserve">
-    <value>外观</value>
-  </data>
   <data name="Settings_WindowOpacity" xml:space="preserve">
     <value>窗口不透明度</value>
   </data>
@@ -400,7 +397,7 @@
     <value>DNS 上游服务器</value>
   </data>
   <data name="Settings_DnsPlaceholder" xml:space="preserve">
-    <value>留空 — 使用 AdGuard 默认服务器</value>
+    <value>例如 94.140.14.14</value>
   </data>
   <data name="Settings_Protocol" xml:space="preserve">
     <value>协议</value>
@@ -439,7 +436,7 @@
     <value>出站网络接口</value>
   </data>
   <data name="Settings_InterfacePlaceholder" xml:space="preserve">
-    <value>例如 eth0（留空为默认）</value>
+    <value>例如 eth0</value>
   </data>
   <data name="Settings_ErrorInvalidPort" xml:space="preserve">
     <value>SOCKS 端口必须是 1 到 65535 之间的数字</value>
@@ -663,14 +660,11 @@
   <data name="Settings_ExclusionsScannablePortsPlaceholder" xml:space="preserve">
     <value>443,80,8080,8008,853</value>
   </data>
-  <data name="Settings_TunInterfaceSection" xml:space="preserve">
-    <value>TUN 接口</value>
-  </data>
   <data name="Settings_TunDeviceName" xml:space="preserve">
     <value>接口名称</value>
   </data>
   <data name="Settings_TunDeviceNamePlaceholder" xml:space="preserve">
-    <value>例如 tun0（留空为默认）</value>
+    <value>例如 tun0</value>
   </data>
   <data name="Settings_TunUseExisting" xml:space="preserve">
     <value>使用现有接口</value>
@@ -686,5 +680,44 @@
   </data>
   <data name="Settings_ErrorInvalidTunName" xml:space="preserve">
     <value>接口名称必须是 1 到 15 个字符：字母、数字、点、连字符或下划线</value>
+  </data>
+  <data name="Settings_CategoryGeneral" xml:space="preserve">
+    <value>常规</value>
+  </data>
+  <data name="Settings_CategoryConnection" xml:space="preserve">
+    <value>连接</value>
+  </data>
+  <data name="Settings_CategoryTunnel" xml:space="preserve">
+    <value>隧道</value>
+  </data>
+  <data name="Settings_CategoryStartup" xml:space="preserve">
+    <value>启动和行为</value>
+  </data>
+  <data name="Settings_CategoryPrivacy" xml:space="preserve">
+    <value>隐私和诊断</value>
+  </data>
+  <data name="Settings_GroupUpdates" xml:space="preserve">
+    <value>更新</value>
+  </data>
+  <data name="Settings_GroupPrivacy" xml:space="preserve">
+    <value>隐私</value>
+  </data>
+  <data name="Settings_GroupDiagnostics" xml:space="preserve">
+    <value>诊断</value>
+  </data>
+  <data name="Settings_CliLogs" xml:space="preserve">
+    <value>adguardvpn-cli 日志</value>
+  </data>
+  <data name="Settings_ChannelHelp" xml:space="preserve">
+    <value>adguardvpn-cli 的更新通道</value>
+  </data>
+  <data name="Settings_CheckAppUpdatesHelp" xml:space="preserve">
+    <value>Vantah 应用自身的更新</value>
+  </data>
+  <data name="Settings_EmptyIsDefaultHint" xml:space="preserve">
+    <value>留空 — 默认值</value>
+  </data>
+  <data name="Settings_DnsEmptyHint" xml:space="preserve">
+    <value>留空 — AdGuard 服务器</value>
   </data>
 </root>

@@ -1,0 +1,90 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:Vantah.App.ViewModels"
+             xmlns:loc="clr-namespace:Vantah.App.Localization"
+             x:Class="Vantah.App.Views.ConfigStartupPage"
+             x:DataType="vm:ConfigViewModel">
+
+  <ScrollViewer Name="PageStartup" IsVisible="{Binding ShowStartup}">
+    <StackPanel Spacing="18">
+      <StackPanel Spacing="6">
+        <TextBlock Classes="header"
+                   Text="{Binding [Settings_StartupSection], Source={x:Static loc:Localizer.Instance}}"/>
+        <Border Classes="group">
+          <StackPanel>
+            <Grid Classes="row" ColumnDefinitions="*,Auto">
+              <TextBlock Grid.Column="0" Classes="label"
+                         Text="{Binding [Settings_AutoConnect], Source={x:Static loc:Localizer.Instance}}"/>
+              <ToggleSwitch Grid.Column="1" IsChecked="{Binding AutoConnectEnabled}"
+                            AutomationProperties.Name="{Binding [Settings_AutoConnect], Source={x:Static loc:Localizer.Instance}}"/>
+            </Grid>
+            <Grid Classes="row" ColumnDefinitions="*,Auto" IsEnabled="{Binding AutoConnectEnabled}">
+              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="16">
+                <RadioButton GroupName="AutoConnectTarget"
+                             IsChecked="{Binding !AutoConnectUseFastest}"
+                             Content="{Binding [Settings_AutoConnectLast], Source={x:Static loc:Localizer.Instance}}"/>
+                <RadioButton GroupName="AutoConnectTarget"
+                             IsChecked="{Binding AutoConnectUseFastest}"
+                             Content="{Binding [Settings_AutoConnectFastest], Source={x:Static loc:Localizer.Instance}}"/>
+              </StackPanel>
+            </Grid>
+            <Border Classes="separator"/>
+            <Grid Classes="row" ColumnDefinitions="*,Auto">
+              <TextBlock Grid.Column="0" Classes="label"
+                         Text="{Binding [Settings_Autostart], Source={x:Static loc:Localizer.Instance}}"/>
+              <ToggleSwitch Grid.Column="1" IsChecked="{Binding AutostartEnabled}"
+                            AutomationProperties.Name="{Binding [Settings_Autostart], Source={x:Static loc:Localizer.Instance}}"/>
+            </Grid>
+            <Border Classes="separator"/>
+            <Grid Classes="row" ColumnDefinitions="*,Auto" IsEnabled="{Binding AutostartEnabled}">
+              <TextBlock Grid.Column="0" Classes="label" Margin="16,0,0,0"
+                         Text="{Binding [Settings_StartMinimized], Source={x:Static loc:Localizer.Instance}}"/>
+              <ToggleSwitch Grid.Column="1" IsChecked="{Binding StartMinimized}"
+                            AutomationProperties.Name="{Binding [Settings_StartMinimized], Source={x:Static loc:Localizer.Instance}}"/>
+            </Grid>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+
+      <Border Classes="group">
+        <StackPanel>
+          <Grid Classes="row" ColumnDefinitions="*,Auto">
+            <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
+              <TextBlock Classes="label"
+                         Text="{Binding [Settings_KillSwitch], Source={x:Static loc:Localizer.Instance}}"/>
+              <TextBlock Classes="hint"
+                         Text="{Binding [Settings_KillSwitchHelp], Source={x:Static loc:Localizer.Instance}}"/>
+            </StackPanel>
+            <ToggleSwitch Grid.Column="1" IsChecked="{Binding KillSwitchEnabled}"
+                          AutomationProperties.Name="{Binding [Settings_KillSwitch], Source={x:Static loc:Localizer.Instance}}"/>
+          </Grid>
+          <Border Classes="separator"/>
+          <Grid Classes="row" ColumnDefinitions="*,Auto">
+            <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
+              <TextBlock Classes="label"
+                         Text="{Binding [Settings_ConnectionAlerts], Source={x:Static loc:Localizer.Instance}}"/>
+              <TextBlock Classes="hint"
+                         Text="{Binding [Settings_ConnectionAlertsHelp], Source={x:Static loc:Localizer.Instance}}"/>
+            </StackPanel>
+            <ToggleSwitch Grid.Column="1" IsChecked="{Binding ConnectionAlerts}"
+                          AutomationProperties.Name="{Binding [Settings_ConnectionAlerts], Source={x:Static loc:Localizer.Instance}}"/>
+          </Grid>
+          <Border Classes="separator"/>
+          <Grid Classes="row" ColumnDefinitions="*,Auto">
+            <TextBlock Grid.Column="0" Classes="label"
+                       Text="{Binding [Settings_ShowNotifications], Source={x:Static loc:Localizer.Instance}}"/>
+            <ToggleSwitch Grid.Column="1" IsChecked="{Binding ShowNotifications}"
+                          AutomationProperties.Name="{Binding [Settings_ShowNotifications], Source={x:Static loc:Localizer.Instance}}"/>
+          </Grid>
+          <Border Classes="separator"/>
+          <Grid Classes="row" ColumnDefinitions="*,Auto">
+            <TextBlock Grid.Column="0" Classes="label"
+                       Text="{Binding [Settings_ShowHints], Source={x:Static loc:Localizer.Instance}}"/>
+            <ToggleSwitch Grid.Column="1" IsChecked="{Binding ShowHints}"
+                          AutomationProperties.Name="{Binding [Settings_ShowHints], Source={x:Static loc:Localizer.Instance}}"/>
+          </Grid>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

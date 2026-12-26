@@ -72,24 +72,18 @@ public class ConfigViewLoggingTests
     {
         var (vm, _, _, _) = Vm();
         await vm.LoadTask;
-        var window = new Window { Content = new ConfigView { DataContext = vm }, Width = 800, Height = 900 };
-        window.Show();
+        var window = ConfigViewRig.Show(vm);
 
         var label = Localizer.Instance[LocKeys.Settings_Logging];
         var help = Localizer.Instance[LocKeys.Settings_LoggingHelp];
         Assert.NotEqual(LocKeys.Settings_Logging, label);
         Assert.NotEqual(LocKeys.Settings_LoggingHelp, help);
 
-        var toggle = window.GetVisualDescendants().OfType<ToggleSwitch>()
-            .Single(t => (t.OnContent as TextBlock)?.Text == label
-                      && (t.OffContent as TextBlock)?.Text == label);
+        var toggle = ConfigViewRig.Toggle(window, label);
         Assert.False(toggle.IsChecked);
 
-        // Справка живёт в подсказке «?» рядом с тумблером (как у kill switch) и называет путь
-        // к файлу — иначе лог негде искать.
-        var hint = window.GetVisualDescendants().OfType<Control>()
-            .Select(ToolTip.GetTip).OfType<TextBlock>()
-            .Single(t => t.Text == help);
+        // Справка — строка под подписью.
+        var hint = ConfigViewRig.Hint(window, label);
         Assert.Contains("~/.local/share/vantah/app.log", hint.Text);
     }
 
@@ -98,12 +92,9 @@ public class ConfigViewLoggingTests
     {
         var (vm, store, _, log) = Vm();
         await vm.LoadTask;
-        var window = new Window { Content = new ConfigView { DataContext = vm }, Width = 800, Height = 900 };
-        window.Show();
+        var window = ConfigViewRig.Show(vm);
 
-        var toggle = window.GetVisualDescendants().OfType<ToggleSwitch>()
-            .Single(t => (t.OnContent as TextBlock)?.Text == Localizer.Instance[LocKeys.Settings_Logging]
-                      && (t.OffContent as TextBlock)?.Text == Localizer.Instance[LocKeys.Settings_Logging]);
+        var toggle = ConfigViewRig.Toggle(window, Localizer.Instance[LocKeys.Settings_Logging]);
 
         toggle.IsChecked = true;
 

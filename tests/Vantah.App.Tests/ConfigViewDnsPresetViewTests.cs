@@ -1,3 +1,4 @@
+using Vantah.App.Tests;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.VisualTree;
@@ -24,8 +25,7 @@ public class ConfigViewDnsPresetViewTests
         var vm = Vm(svc);
         await vm.LoadTask;
 
-        var window = new Window { Content = new ConfigView { DataContext = vm }, Width = 600, Height = 900 };
-        window.Show();
+        var window = ConfigViewRig.Show(vm);
 
         var button = window.GetVisualDescendants().OfType<Button>()
             .Where(b => b.GetType() == typeof(Button))

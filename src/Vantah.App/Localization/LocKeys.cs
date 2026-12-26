@@ -127,7 +127,19 @@ public static class LocKeys
 
     // Вкладка «Настройки»
     public const string Settings_ConnectedWarning = "Settings_ConnectedWarning";
-    public const string Settings_AppearanceSection = "Settings_AppearanceSection";
+    public const string Settings_CategoryGeneral = "Settings_CategoryGeneral";
+    public const string Settings_CategoryConnection = "Settings_CategoryConnection";
+    public const string Settings_CategoryTunnel = "Settings_CategoryTunnel";
+    public const string Settings_CategoryStartup = "Settings_CategoryStartup";
+    public const string Settings_CategoryPrivacy = "Settings_CategoryPrivacy";
+    public const string Settings_GroupUpdates = "Settings_GroupUpdates";
+    public const string Settings_GroupPrivacy = "Settings_GroupPrivacy";
+    public const string Settings_GroupDiagnostics = "Settings_GroupDiagnostics";
+    public const string Settings_CliLogs = "Settings_CliLogs";
+    public const string Settings_ChannelHelp = "Settings_ChannelHelp";
+    public const string Settings_CheckAppUpdatesHelp = "Settings_CheckAppUpdatesHelp";
+    public const string Settings_EmptyIsDefaultHint = "Settings_EmptyIsDefaultHint";
+    public const string Settings_DnsEmptyHint = "Settings_DnsEmptyHint";
     public const string Settings_WindowOpacity = "Settings_WindowOpacity";
     public const string Settings_Mode = "Settings_Mode";
     public const string Settings_SocksSection = "Settings_SocksSection";
@@ -159,7 +171,6 @@ public static class LocKeys
     public const string Settings_ExclusionsPreresolveMax = "Settings_ExclusionsPreresolveMax";
     public const string Settings_ExclusionsScannablePorts = "Settings_ExclusionsScannablePorts";
     public const string Settings_ExclusionsScannablePortsPlaceholder = "Settings_ExclusionsScannablePortsPlaceholder";
-    public const string Settings_TunInterfaceSection = "Settings_TunInterfaceSection";
     public const string Settings_TunDeviceName = "Settings_TunDeviceName";
     public const string Settings_TunDeviceNamePlaceholder = "Settings_TunDeviceNamePlaceholder";
     public const string Settings_TunUseExisting = "Settings_TunUseExisting";

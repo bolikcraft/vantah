@@ -1,0 +1,104 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:Vantah.App.ViewModels"
+             xmlns:loc="clr-namespace:Vantah.App.Localization"
+             x:Class="Vantah.App.Views.ConfigTunnelPage"
+             x:DataType="vm:ConfigViewModel">
+
+  <ScrollViewer Name="PageTunnel" IsVisible="{Binding ShowTunnel}">
+    <StackPanel Spacing="18">
+      <Border Classes="group">
+        <StackPanel>
+          <Grid Classes="row" ColumnDefinitions="*,Auto">
+            <TextBlock Grid.Column="0" Classes="label"
+                       Text="{Binding [Settings_Routing], Source={x:Static loc:Localizer.Instance}}"/>
+            <ComboBox Grid.Column="1" MinWidth="220" ItemsSource="{Binding RoutingOptions}"
+                      SelectedItem="{Binding SelectedRouting}"/>
+          </Grid>
+          <Grid Classes="row" ColumnDefinitions="*,Auto" IsVisible="{Binding IsRouteScriptAvailable}">
+            <Button Grid.Column="1" Command="{Binding CreateRouteScriptCommand}" IsEnabled="{Binding !IsBusy}"
+                    Content="{Binding [Settings_CreateRouteScript], Source={x:Static loc:Localizer.Instance}}"/>
+          </Grid>
+          <Border Classes="separator"/>
+          <Grid Classes="row" ColumnDefinitions="*,Auto">
+            <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
+              <TextBlock Classes="label"
+                         Text="{Binding [Settings_TunDeviceName], Source={x:Static loc:Localizer.Instance}}"/>
+              <TextBlock Classes="hint"
+                         Text="{Binding [Settings_EmptyIsDefaultHint], Source={x:Static loc:Localizer.Instance}}"/>
+            </StackPanel>
+            <Grid Grid.Column="1" ColumnDefinitions="Auto,Auto" ColumnSpacing="8" VerticalAlignment="Center">
+              <TextBox Grid.Column="0" Width="220" Text="{Binding TunDeviceName}"
+                      PlaceholderText="{Binding [Settings_TunDeviceNamePlaceholder], Source={x:Static loc:Localizer.Instance}}"/>
+              <Button Grid.Column="1" Name="ApplyTunDeviceNameButton" Command="{Binding ApplyTunDeviceNameCommand}"
+                      Content="{Binding [Common_Apply], Source={x:Static loc:Localizer.Instance}}"/>
+            </Grid>
+          </Grid>
+          <Border Classes="separator"/>
+          <Grid Classes="row" ColumnDefinitions="*,Auto">
+            <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
+              <TextBlock Classes="label"
+                         Text="{Binding [Settings_TunUseExisting], Source={x:Static loc:Localizer.Instance}}"/>
+              <TextBlock Classes="hint"
+                         Text="{Binding [Settings_TunUseExistingHelp], Source={x:Static loc:Localizer.Instance}}"/>
+            </StackPanel>
+            <ToggleSwitch Grid.Column="1" IsChecked="{Binding TunDeviceNameUseExisting}"
+                          AutomationProperties.Name="{Binding [Settings_TunUseExisting], Source={x:Static loc:Localizer.Instance}}"/>
+          </Grid>
+        </StackPanel>
+      </Border>
+
+      <StackPanel Spacing="6">
+        <TextBlock Classes="header"
+                   Text="{Binding [Settings_ExclusionsDetectionSection], Source={x:Static loc:Localizer.Instance}}"/>
+        <Border Classes="group">
+          <StackPanel>
+            <Grid Classes="row" ColumnDefinitions="*,Auto">
+              <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
+                <TextBlock Classes="label"
+                           Text="{Binding [Settings_ExclusionsTcpEarlyAck], Source={x:Static loc:Localizer.Instance}}"/>
+                <TextBlock Classes="hint"
+                           Text="{Binding [Settings_ExclusionsTcpEarlyAckHelp], Source={x:Static loc:Localizer.Instance}}"/>
+              </StackPanel>
+              <ToggleSwitch Grid.Column="1" IsChecked="{Binding ExclusionsTcpEarlyAck}"
+                            AutomationProperties.Name="{Binding [Settings_ExclusionsTcpEarlyAck], Source={x:Static loc:Localizer.Instance}}"/>
+            </Grid>
+            <Border Classes="separator"/>
+            <Grid Classes="row" ColumnDefinitions="*,Auto">
+              <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
+                <TextBlock Classes="label"
+                           Text="{Binding [Settings_ExclusionsPreresolve], Source={x:Static loc:Localizer.Instance}}"/>
+                <TextBlock Classes="hint"
+                           Text="{Binding [Settings_ExclusionsPreresolveHelp], Source={x:Static loc:Localizer.Instance}}"/>
+              </StackPanel>
+              <ToggleSwitch Grid.Column="1" IsChecked="{Binding ExclusionsPreresolve}"
+                            AutomationProperties.Name="{Binding [Settings_ExclusionsPreresolve], Source={x:Static loc:Localizer.Instance}}"/>
+            </Grid>
+            <Border Classes="separator"/>
+            <Grid Classes="row" ColumnDefinitions="*,Auto">
+              <TextBlock Grid.Column="0" Classes="label"
+                         Text="{Binding [Settings_ExclusionsPreresolveMax], Source={x:Static loc:Localizer.Instance}}"/>
+              <Grid Grid.Column="1" ColumnDefinitions="Auto,Auto" ColumnSpacing="8" VerticalAlignment="Center">
+                <TextBox Grid.Column="0" Width="220" Text="{Binding ExclusionsPreresolveMaxQueries}"
+                      PlaceholderText="50"/>
+                <Button Grid.Column="1" Name="ApplyPreresolveMaxQueriesButton" Command="{Binding ApplyPreresolveMaxQueriesCommand}"
+                        Content="{Binding [Common_Apply], Source={x:Static loc:Localizer.Instance}}"/>
+              </Grid>
+            </Grid>
+            <Border Classes="separator"/>
+            <Grid Classes="row" ColumnDefinitions="*,Auto">
+              <TextBlock Grid.Column="0" Classes="label"
+                         Text="{Binding [Settings_ExclusionsScannablePorts], Source={x:Static loc:Localizer.Instance}}"/>
+              <Grid Grid.Column="1" ColumnDefinitions="Auto,Auto" ColumnSpacing="8" VerticalAlignment="Center">
+                <TextBox Grid.Column="0" Width="220" Text="{Binding ExclusionsScannablePorts}"
+                      PlaceholderText="{Binding [Settings_ExclusionsScannablePortsPlaceholder], Source={x:Static loc:Localizer.Instance}}"/>
+                <Button Grid.Column="1" Name="ApplyScannablePortsButton" Command="{Binding ApplyScannablePortsCommand}"
+                        Content="{Binding [Common_Apply], Source={x:Static loc:Localizer.Instance}}"/>
+              </Grid>
+            </Grid>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

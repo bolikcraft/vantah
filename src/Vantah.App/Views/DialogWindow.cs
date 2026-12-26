@@ -17,7 +17,8 @@ public sealed class DialogWindow : Window
     /// самых окон («Настройки»), поэтому заголовок обязан переехать на новый язык сразу, а не
     /// дожидаться закрытия и переоткрытия.
     /// </param>
-    public DialogWindow(Func<string> title, Control content, double width = 560, double height = 720)
+    public DialogWindow(Func<string> title, Control content, double width = 560, double height = 720,
+                        double minWidth = 0, double minHeight = 0)
     {
         Title = title();
         Content = content;
@@ -29,6 +30,9 @@ public sealed class DialogWindow : Window
         WindowTransparency.Enable(this);
         Width = width;
         Height = height;
+        // Ноль — без минимума.
+        MinWidth = minWidth;
+        MinHeight = minHeight;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
 
         // Отписки нет намеренно: окон конечное число (по одному на пункт меню), закрытие их не

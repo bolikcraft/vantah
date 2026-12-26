@@ -366,9 +366,6 @@
   <data name="Settings_ConnectedWarning" xml:space="preserve">
     <value>VPN зараз підключено. Зміна налаштувань може потребувати перепідключення, щоб набути чинності.</value>
   </data>
-  <data name="Settings_AppearanceSection" xml:space="preserve">
-    <value>Зовнішній вигляд</value>
-  </data>
   <data name="Settings_WindowOpacity" xml:space="preserve">
     <value>Непрозорість вікон</value>
   </data>
@@ -400,7 +397,7 @@
     <value>DNS-апстрим</value>
   </data>
   <data name="Settings_DnsPlaceholder" xml:space="preserve">
-    <value>Порожньо — сервери AdGuard за замовчуванням</value>
+    <value>напр. 94.140.14.14</value>
   </data>
   <data name="Settings_Protocol" xml:space="preserve">
     <value>Протокол</value>
@@ -439,7 +436,7 @@
     <value>Мережевий інтерфейс для VPN-трафіку</value>
   </data>
   <data name="Settings_InterfacePlaceholder" xml:space="preserve">
-    <value>напр. eth0 (порожньо — за замовчуванням)</value>
+    <value>напр. eth0</value>
   </data>
   <data name="Settings_ErrorInvalidPort" xml:space="preserve">
     <value>Порт SOCKS має бути числом від 1 до 65535</value>
@@ -663,14 +660,11 @@
   <data name="Settings_ExclusionsScannablePortsPlaceholder" xml:space="preserve">
     <value>443,80,8080,8008,853</value>
   </data>
-  <data name="Settings_TunInterfaceSection" xml:space="preserve">
-    <value>TUN-інтерфейс</value>
-  </data>
   <data name="Settings_TunDeviceName" xml:space="preserve">
     <value>Ім'я інтерфейсу</value>
   </data>
   <data name="Settings_TunDeviceNamePlaceholder" xml:space="preserve">
-    <value>напр. tun0 (порожньо — за замовчуванням)</value>
+    <value>напр. tun0</value>
   </data>
   <data name="Settings_TunUseExisting" xml:space="preserve">
     <value>Використовувати наявний інтерфейс</value>
@@ -686,5 +680,44 @@
   </data>
   <data name="Settings_ErrorInvalidTunName" xml:space="preserve">
     <value>Ім'я інтерфейсу — від 1 до 15 символів: літери, цифри, крапка, дефіс або підкреслення</value>
+  </data>
+  <data name="Settings_CategoryGeneral" xml:space="preserve">
+    <value>Загальні</value>
+  </data>
+  <data name="Settings_CategoryConnection" xml:space="preserve">
+    <value>Підключення</value>
+  </data>
+  <data name="Settings_CategoryTunnel" xml:space="preserve">
+    <value>Тунель</value>
+  </data>
+  <data name="Settings_CategoryStartup" xml:space="preserve">
+    <value>Запуск і поведінка</value>
+  </data>
+  <data name="Settings_CategoryPrivacy" xml:space="preserve">
+    <value>Приватність і діагностика</value>
+  </data>
+  <data name="Settings_GroupUpdates" xml:space="preserve">
+    <value>Оновлення</value>
+  </data>
+  <data name="Settings_GroupPrivacy" xml:space="preserve">
+    <value>Приватність</value>
+  </data>
+  <data name="Settings_GroupDiagnostics" xml:space="preserve">
+    <value>Діагностика</value>
+  </data>
+  <data name="Settings_CliLogs" xml:space="preserve">
+    <value>Журнали adguardvpn-cli</value>
+  </data>
+  <data name="Settings_ChannelHelp" xml:space="preserve">
+    <value>Канал оновлень adguardvpn-cli</value>
+  </data>
+  <data name="Settings_CheckAppUpdatesHelp" xml:space="preserve">
+    <value>Оновлення самого застосунку Vantah</value>
+  </data>
+  <data name="Settings_EmptyIsDefaultHint" xml:space="preserve">
+    <value>Порожньо — стандартне значення</value>
+  </data>
+  <data name="Settings_DnsEmptyHint" xml:space="preserve">
+    <value>Порожньо — сервери AdGuard</value>
   </data>
 </root>

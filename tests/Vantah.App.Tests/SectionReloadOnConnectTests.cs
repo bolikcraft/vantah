@@ -263,7 +263,8 @@ public class SectionReloadOnConnectTests
         var vm = NewConfig(config, store);
         await vm.LoadTask;
 
-        var window = new Window { Content = new ConfigView { DataContext = vm }, Width = 820, Height = 820 };
+        var window = new Window { Content = new ConfigView { DataContext = vm }, Width = MainWindow.SettingsWidth,
+            Height = MainWindow.SettingsHeight };
         window.Show();
         Assert.False(Named(window, "ConfigSkeleton")!.IsVisible);
         Assert.False(Named(window, "ConfigForm")!.IsVisible);

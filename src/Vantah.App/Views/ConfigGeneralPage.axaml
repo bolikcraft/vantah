@@ -1,0 +1,72 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:Vantah.App.ViewModels"
+             xmlns:loc="clr-namespace:Vantah.App.Localization"
+             x:Class="Vantah.App.Views.ConfigGeneralPage"
+             x:DataType="vm:ConfigViewModel">
+
+  <ScrollViewer Name="PageGeneral" IsVisible="{Binding ShowGeneral}">
+    <StackPanel Spacing="18">
+      <Border Classes="group">
+        <StackPanel>
+          <Grid Classes="row" ColumnDefinitions="*,Auto">
+            <TextBlock Grid.Column="0" Classes="label"
+                       Text="{Binding [Lang_Label], Source={x:Static loc:Localizer.Instance}}"/>
+            <ComboBox Grid.Column="1" MinWidth="220"
+                      ItemsSource="{Binding Languages}"
+                      SelectedItem="{Binding SelectedLanguage, Mode=TwoWay}">
+              <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:LanguageOption">
+                  <TextBlock Text="{Binding Display}"/>
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+          </Grid>
+          <Border Classes="separator"/>
+          <Grid Classes="row" ColumnDefinitions="*,Auto">
+            <TextBlock Grid.Column="0" Classes="label"
+                       Text="{Binding [Settings_WindowOpacity], Source={x:Static loc:Localizer.Instance}}"/>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+              <!-- Значение цифрами: у ползунка без подписи не видно, где именно он стоит. -->
+              <TextBlock Width="44" TextAlignment="Right" VerticalAlignment="Center"
+                         Text="{Binding WindowOpacityText}"/>
+              <Slider Width="200" VerticalAlignment="Center" Minimum="0" Maximum="100"
+                      TickFrequency="5" IsSnapToTickEnabled="True"
+                      Value="{Binding WindowOpacity, Mode=TwoWay}"/>
+            </StackPanel>
+          </Grid>
+        </StackPanel>
+      </Border>
+
+      <StackPanel Spacing="6">
+        <TextBlock Classes="header"
+                   Text="{Binding [Settings_GroupUpdates], Source={x:Static loc:Localizer.Instance}}"/>
+        <Border Classes="group">
+          <StackPanel>
+            <Grid Classes="row" ColumnDefinitions="*,Auto">
+              <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
+                <TextBlock Classes="label"
+                           Text="{Binding [Settings_Channel], Source={x:Static loc:Localizer.Instance}}"/>
+                <TextBlock Classes="hint"
+                           Text="{Binding [Settings_ChannelHelp], Source={x:Static loc:Localizer.Instance}}"/>
+              </StackPanel>
+              <ComboBox Grid.Column="1" MinWidth="220" ItemsSource="{Binding ChannelOptions}"
+                        SelectedItem="{Binding SelectedChannel}"/>
+            </Grid>
+            <Border Classes="separator"/>
+            <Grid Classes="row" ColumnDefinitions="*,Auto">
+              <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
+                <TextBlock Classes="label"
+                           Text="{Binding [Settings_CheckAppUpdates], Source={x:Static loc:Localizer.Instance}}"/>
+                <TextBlock Classes="hint"
+                           Text="{Binding [Settings_CheckAppUpdatesHelp], Source={x:Static loc:Localizer.Instance}}"/>
+              </StackPanel>
+              <ToggleSwitch Grid.Column="1" IsChecked="{Binding CheckAppUpdates}"
+                            AutomationProperties.Name="{Binding [Settings_CheckAppUpdates], Source={x:Static loc:Localizer.Instance}}"/>
+            </Grid>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

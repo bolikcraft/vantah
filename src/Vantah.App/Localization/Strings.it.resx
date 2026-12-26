@@ -366,9 +366,6 @@
   <data name="Settings_ConnectedWarning" xml:space="preserve">
     <value>La VPN è connessa. Le modifiche alle impostazioni potrebbero richiedere una riconnessione per avere effetto.</value>
   </data>
-  <data name="Settings_AppearanceSection" xml:space="preserve">
-    <value>Aspetto</value>
-  </data>
   <data name="Settings_WindowOpacity" xml:space="preserve">
     <value>Opacità delle finestre</value>
   </data>
@@ -400,7 +397,7 @@
     <value>DNS upstream</value>
   </data>
   <data name="Settings_DnsPlaceholder" xml:space="preserve">
-    <value>Vuoto — server AdGuard predefiniti</value>
+    <value>es. 94.140.14.14</value>
   </data>
   <data name="Settings_Protocol" xml:space="preserve">
     <value>Protocollo</value>
@@ -439,7 +436,7 @@
     <value>Interfaccia di rete in uscita</value>
   </data>
   <data name="Settings_InterfacePlaceholder" xml:space="preserve">
-    <value>es. eth0 (vuoto — predefinita)</value>
+    <value>es. eth0</value>
   </data>
   <data name="Settings_ErrorInvalidPort" xml:space="preserve">
     <value>La porta SOCKS deve essere un numero tra 1 e 65535</value>
@@ -663,14 +660,11 @@
   <data name="Settings_ExclusionsScannablePortsPlaceholder" xml:space="preserve">
     <value>443,80,8080,8008,853</value>
   </data>
-  <data name="Settings_TunInterfaceSection" xml:space="preserve">
-    <value>Interfaccia TUN</value>
-  </data>
   <data name="Settings_TunDeviceName" xml:space="preserve">
     <value>Nome dell'interfaccia</value>
   </data>
   <data name="Settings_TunDeviceNamePlaceholder" xml:space="preserve">
-    <value>es. tun0 (vuoto — predefinito)</value>
+    <value>es. tun0</value>
   </data>
   <data name="Settings_TunUseExisting" xml:space="preserve">
     <value>Usa un'interfaccia esistente</value>
@@ -686,5 +680,44 @@
   </data>
   <data name="Settings_ErrorInvalidTunName" xml:space="preserve">
     <value>Il nome dell'interfaccia deve avere da 1 a 15 caratteri: lettere, cifre, punto, trattino o trattino basso</value>
+  </data>
+  <data name="Settings_CategoryGeneral" xml:space="preserve">
+    <value>Generale</value>
+  </data>
+  <data name="Settings_CategoryConnection" xml:space="preserve">
+    <value>Connessione</value>
+  </data>
+  <data name="Settings_CategoryTunnel" xml:space="preserve">
+    <value>Tunnel</value>
+  </data>
+  <data name="Settings_CategoryStartup" xml:space="preserve">
+    <value>Avvio e comportamento</value>
+  </data>
+  <data name="Settings_CategoryPrivacy" xml:space="preserve">
+    <value>Privacy e diagnostica</value>
+  </data>
+  <data name="Settings_GroupUpdates" xml:space="preserve">
+    <value>Aggiornamenti</value>
+  </data>
+  <data name="Settings_GroupPrivacy" xml:space="preserve">
+    <value>Privacy</value>
+  </data>
+  <data name="Settings_GroupDiagnostics" xml:space="preserve">
+    <value>Diagnostica</value>
+  </data>
+  <data name="Settings_CliLogs" xml:space="preserve">
+    <value>Log di adguardvpn-cli</value>
+  </data>
+  <data name="Settings_ChannelHelp" xml:space="preserve">
+    <value>Canale di aggiornamento di adguardvpn-cli</value>
+  </data>
+  <data name="Settings_CheckAppUpdatesHelp" xml:space="preserve">
+    <value>Aggiornamenti dell'applicazione Vantah stessa</value>
+  </data>
+  <data name="Settings_EmptyIsDefaultHint" xml:space="preserve">
+    <value>Vuoto — valore predefinito</value>
+  </data>
+  <data name="Settings_DnsEmptyHint" xml:space="preserve">
+    <value>Vuoto — server AdGuard</value>
   </data>
 </root>

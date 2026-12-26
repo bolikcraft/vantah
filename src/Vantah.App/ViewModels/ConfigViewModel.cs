@@ -28,6 +28,11 @@ namespace Vantah.App.ViewModels;
 public sealed record LanguageOption(string Code, string Display);
 
 /// <summary>
+/// Категория настроек, открытая в окне. Порядок значений — порядок пунктов слева.
+/// </summary>
+public enum SettingsCategory { General, Connection, Tunnel, Startup, Privacy }
+
+/// <summary>
 /// Вкладка «Настройки». Тумблеры и выпадающие списки применяются сразу, текстовые поля — по кнопке.
 /// Форма всегда перерисовывается из ответа CLI, а не из введённого: показываем применённое, а не желаемое.
 /// </summary>
@@ -203,6 +208,44 @@ public partial class ConfigViewModel : ErrorAwareViewModel, IReloadableSection
 
     [ObservableProperty] private bool _isBusy;
 
+    // Открытая категория. Панели остальных категорий остаются в дереве скрытыми.
+    [ObservableProperty] private SettingsCategory _selectedCategory = SettingsCategory.General;
+
+    /// <summary>Индекс выбранной категории: по нему связана навигация (SelectedIndex).</summary>
+    /// <remarks>
+    /// Список пишет -1, когда теряет выделение. Категория при этом не меняется, а уведомление
+    /// возвращает списку прежний выбранный пункт.
+    /// </remarks>
+    public int CategoryIndex
+    {
+        get => (int)SelectedCategory;
+        set
+        {
+            if (value < 0 || value > (int)SettingsCategory.Privacy)
+            {
+                OnPropertyChanged(nameof(CategoryIndex));
+                return;
+            }
+            SelectedCategory = (SettingsCategory)value;
+        }
+    }
+
+    public bool ShowGeneral => SelectedCategory == SettingsCategory.General;
+    public bool ShowConnection => SelectedCategory == SettingsCategory.Connection;
+    public bool ShowTunnel => SelectedCategory == SettingsCategory.Tunnel;
+    public bool ShowStartup => SelectedCategory == SettingsCategory.Startup;
+    public bool ShowPrivacy => SelectedCategory == SettingsCategory.Privacy;
+
+    partial void OnSelectedCategoryChanged(SettingsCategory value)
+    {
+        OnPropertyChanged(nameof(CategoryIndex));
+        OnPropertyChanged(nameof(ShowGeneral));
+        OnPropertyChanged(nameof(ShowConnection));
+        OnPropertyChanged(nameof(ShowTunnel));
+        OnPropertyChanged(nameof(ShowStartup));
+        OnPropertyChanged(nameof(ShowPrivacy));
+    }
+
     // Состояние загрузки конфига. До первого ответа `config show` форму показывать нельзя:
     // иначе пользователь видит дефолты вьюмодели и принимает их за свои настройки.
     // Пока грузим — скелетон, при сбое — текст ошибки и «Обновить», и только потом сама форма.
@@ -211,14 +254,11 @@ public partial class ConfigViewModel : ErrorAwareViewModel, IReloadableSection
     private UiText _loadErrorValue;
     [ObservableProperty] private string? _loadError;
 
-    /// <summary>Конфиг прочитан — можно показывать карточки, баннеры и нижний ряд действий.</summary>
+    /// <summary>Конфиг прочитан — можно показывать страницы настроек, предупреждения и статус.</summary>
     public bool IsLoaded => !IsLoading && LoadError is null;
 
     partial void OnIsLoadingChanged(bool value) => OnPropertyChanged(nameof(IsLoaded));
     partial void OnLoadErrorChanged(string? value) => OnPropertyChanged(nameof(IsLoaded));
-
-    /// <summary>Карточки-заглушки «скелетона» на время загрузки (значения не важны, важно их число).</summary>
-    public IReadOnlyList<int> SkeletonCards { get; } = Enumerable.Range(0, 8).ToList();
 
     // Статус («сохранено», путь к логам) и плашка обновления — тоже значения, а не готовые
     // строки: после смены языка пересобираются из тех же ключей (см. RefreshTexts).

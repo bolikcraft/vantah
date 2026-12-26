@@ -1,27 +1,83 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="clr-namespace:Vantah.App.ViewModels"
+             xmlns:v="clr-namespace:Vantah.App.Views"
              xmlns:loc="clr-namespace:Vantah.App.Localization"
              x:Class="Vantah.App.Views.ConfigView"
              x:DataType="vm:ConfigViewModel">
 
+  <UserControl.Resources>
+    <!-- Фон пункта навигации под курсором: акцент слабее, чем у выбранного пункта. -->
+    <SolidColorBrush x:Key="NavHoverBrush" Color="{DynamicResource SystemAccentColor}" Opacity="0.06"/>
+
+    <!-- Пункт навигации — плоский. Своя тема вместо темы Fluent: у той рамка и индикатор выбора,
+         которые стилями не убрать. -->
+    <ControlTheme x:Key="CategoryItem" TargetType="ListBoxItem">
+      <Setter Property="Padding" Value="10,8"/>
+      <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+      <Setter Property="VerticalContentAlignment" Value="Center"/>
+      <Setter Property="Template">
+        <ControlTemplate>
+          <ContentPresenter Name="PART_ContentPresenter"
+                            Content="{TemplateBinding Content}"
+                            ContentTemplate="{TemplateBinding ContentTemplate}"
+                            Padding="{TemplateBinding Padding}"
+                            HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                            VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                            Background="{TemplateBinding Background}"
+                            CornerRadius="6"/>
+        </ControlTemplate>
+      </Setter>
+      <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource NavHoverBrush}"/>
+      </Style>
+      <Style Selector="^:selected /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource AccentHoverBrush}"/>
+      </Style>
+    </ControlTheme>
+  </UserControl.Resources>
+
   <UserControl.Styles>
-    <!-- Карточка секции настроек: фиксированная ширина, чтобы WrapPanel раскладывал их в 2 колонки. -->
-    <Style Selector="Border.card">
-      <Setter Property="Width" Value="352"/>
-      <Setter Property="Margin" Value="0,0,14,14"/>
-      <Setter Property="Padding" Value="14"/>
+    <!-- Строка настройки: подпись слева, управление справа. ColumnDefinitions задаёт разметка.
+         Отступ слева 14 — у строки, заголовка и разделителя: подпись и линия начинаются
+         на одной вертикали, а линия доходит до правого края тела группы. -->
+    <Style Selector="Grid.row">
+      <Setter Property="MinHeight" Value="40"/>
+      <Setter Property="ColumnSpacing" Value="16"/>
+      <Setter Property="Margin" Value="14,0"/>
+    </Style>
+    <Style Selector="TextBlock.label">
+      <Setter Property="TextWrapping" Value="Wrap"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+    <!-- Отступ справки отделяет её от подписи и от разделителя под строкой. -->
+    <Style Selector="TextBlock.hint">
+      <Setter Property="Margin" Value="0,4,0,6"/>
+      <Setter Property="TextWrapping" Value="Wrap"/>
+      <Setter Property="Opacity" Value="0.65"/>
+    </Style>
+    <Style Selector="TextBlock.header">
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Margin" Value="14,0,0,6"/>
+    </Style>
+    <!-- Тема Fluent подписывает пустой тумблер словами «On» и «Off», а подпись теперь
+         стоит слева, в строке. Без содержимого тумблер прижат к правому краю колонки. -->
+    <Style Selector="ToggleSwitch">
+      <Setter Property="OnContent" Value="{x:Null}"/>
+      <Setter Property="OffContent" Value="{x:Null}"/>
+    </Style>
+    <!-- Группа строк: те же цвета, что были у карточек, — читаются в обеих темах. -->
+    <Style Selector="Border.group">
       <Setter Property="CornerRadius" Value="8"/>
       <Setter Property="BorderThickness" Value="1"/>
       <Setter Property="BorderBrush" Value="#22808080"/>
       <Setter Property="Background" Value="#0DFFFFFF"/>
-      <Setter Property="VerticalAlignment" Value="Top"/>
+      <Setter Property="Padding" Value="0,4"/>
     </Style>
-    <Style Selector="Border.card > StackPanel">
-      <Setter Property="Spacing" Value="8"/>
-    </Style>
-    <Style Selector="Border.card TextBlock.header">
-      <Setter Property="FontWeight" Value="SemiBold"/>
+    <Style Selector="Border.separator">
+      <Setter Property="Height" Value="1"/>
+      <Setter Property="Background" Value="#1A808080"/>
+      <Setter Property="Margin" Value="14,0,0,0"/>
     </Style>
     <!-- Плитка-заглушка «скелетона»: нейтральный серый, читаемый в обеих темах, с мягкой пульсацией. -->
     <Style Selector="Border.skeleton">
@@ -37,454 +93,129 @@
     </Style>
   </UserControl.Styles>
 
-  <!-- Три состояния вкладки: форма (конфиг прочитан), скелетон (грузим) и сбой загрузки.
+  <!-- Три состояния окна: форма (конфиг прочитан), скелетон (грузим) и сбой загрузки.
        До ответа `config show` форму не показываем — иначе на экране дефолты, а не настройки. -->
-  <ScrollViewer>
-    <Grid MinHeight="240">
+  <Grid MinHeight="240">
 
-    <StackPanel Margin="20" Spacing="14" MaxWidth="746" HorizontalAlignment="Center"
-                Name="ConfigForm" IsVisible="{Binding IsLoaded}">
+    <Grid Name="ConfigForm" Margin="16" RowDefinitions="Auto,*,Auto" IsVisible="{Binding IsLoaded}">
 
-      <!-- Предупреждения — на всю ширину над карточками. -->
-      <!-- Смена настроек на живом туннеле применяется, но подхватывается лишь при следующем подключении. -->
-      <Border Background="#33F59E0B" CornerRadius="6" Padding="10"
-              IsVisible="{Binding IsConnectedWarningVisible}">
-        <TextBlock TextWrapping="Wrap"
-                   Text="{Binding [Settings_ConnectedWarning], Source={x:Static loc:Localizer.Instance}}"/>
-      </Border>
-
-      <Border Background="#333B82F6" CornerRadius="6" Padding="10"
-              IsVisible="{Binding IsUpdateAvailable}">
-        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-          <TextBlock Grid.Column="0" VerticalAlignment="Center" TextWrapping="Wrap" Text="{Binding UpdateMessage}"/>
-          <Button Grid.Column="1" Command="{Binding InstallUpdateCommand}" IsEnabled="{Binding !IsBusy}"
-                  Content="{Binding [Settings_InstallUpdate], Source={x:Static loc:Localizer.Instance}}"/>
-        </Grid>
-      </Border>
-
-      <!-- Порядок карточек подобран под построчную раскладку WrapPanel: высота строки равна
-           самой высокой карточке в ней, поэтому в паре соседей держим схожую высоту (иначе под
-           низкой карточкой зияет провал). В режиме TUN высокие «Распознавание сайтов» и «Запуск»
-           стоят в одной строке внизу. В режиме SOCKS карточка SOCKS сдвигает пары: «Распознавание
-           сайтов» встаёт рядом с DNS и оставляет под ним провал. На узком окне раскладка
-           схлопывается в одну колонку. -->
-      <WrapPanel Orientation="Horizontal">
-
-        <Border Classes="card">
-          <StackPanel>
-            <TextBlock Classes="header"
-                       Text="{Binding [Lang_Label], Source={x:Static loc:Localizer.Instance}}"/>
-            <ComboBox HorizontalAlignment="Stretch"
-                      ItemsSource="{Binding Languages}"
-                      SelectedItem="{Binding SelectedLanguage, Mode=TwoWay}">
-              <ComboBox.ItemTemplate>
-                <DataTemplate x:DataType="vm:LanguageOption">
-                  <TextBlock Text="{Binding Display}"/>
-                </DataTemplate>
-              </ComboBox.ItemTemplate>
-            </ComboBox>
-          </StackPanel>
+      <!-- Предупреждения — на всю ширину над навигацией и страницами. -->
+      <StackPanel Grid.Row="0" Spacing="14">
+        <!-- Смена настроек на живом туннеле применяется, но подхватывается лишь при следующем подключении. -->
+        <Border Background="#33F59E0B" CornerRadius="6" Padding="10"
+                IsVisible="{Binding IsConnectedWarningVisible}">
+          <TextBlock TextWrapping="Wrap"
+                     Text="{Binding [Settings_ConnectedWarning], Source={x:Static loc:Localizer.Instance}}"/>
         </Border>
 
-        <!-- Внешний вид стоит рядом с языком: обе карточки про интерфейс, а не про VPN. -->
-        <Border Classes="card">
-          <StackPanel>
-            <TextBlock Classes="header"
-                       Text="{Binding [Settings_AppearanceSection], Source={x:Static loc:Localizer.Instance}}"/>
-            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-              <TextBlock Grid.Column="0" VerticalAlignment="Center"
-                         Text="{Binding [Settings_WindowOpacity], Source={x:Static loc:Localizer.Instance}}"/>
-              <!-- Значение цифрами: у ползунка без подписи не видно, где именно он стоит. -->
-              <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{Binding WindowOpacityText}"/>
-            </Grid>
-            <Slider Name="WindowOpacitySlider" Minimum="0" Maximum="100"
-                    TickFrequency="5" IsSnapToTickEnabled="True"
-                    Value="{Binding WindowOpacity, Mode=TwoWay}"/>
-          </StackPanel>
+        <Border Background="#333B82F6" CornerRadius="6" Padding="10"
+                IsVisible="{Binding IsUpdateAvailable}">
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+            <TextBlock Grid.Column="0" VerticalAlignment="Center" TextWrapping="Wrap" Text="{Binding UpdateMessage}"/>
+            <Button Grid.Column="1" Command="{Binding InstallUpdateCommand}" IsEnabled="{Binding !IsBusy}"
+                    Content="{Binding [Settings_InstallUpdate], Source={x:Static loc:Localizer.Instance}}"/>
+          </Grid>
         </Border>
-
-        <Border Classes="card">
-          <StackPanel>
-            <TextBlock Classes="header"
-                       Text="{Binding [Settings_Mode], Source={x:Static loc:Localizer.Instance}}"/>
-            <ToggleSwitch IsChecked="{Binding IsSocksMode}" OffContent="TUN" OnContent="SOCKS"/>
-          </StackPanel>
-        </Border>
-
-        <Border Classes="card" IsVisible="{Binding IsSocksMode}">
-          <StackPanel>
-            <TextBlock Classes="header"
-                       Text="{Binding [Settings_SocksSection], Source={x:Static loc:Localizer.Instance}}"/>
-            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-              <TextBox Grid.Column="0" Text="{Binding SocksPort}"
-                       PlaceholderText="{Binding [Settings_SocksPort], Source={x:Static loc:Localizer.Instance}}"/>
-              <Button Grid.Column="1" Command="{Binding ApplySocksPortCommand}"
-                      Content="{Binding [Common_Apply], Source={x:Static loc:Localizer.Instance}}"/>
-            </Grid>
-            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-              <TextBox Grid.Column="0" Text="{Binding SocksHost}"
-                       PlaceholderText="{Binding [Settings_SocksHost], Source={x:Static loc:Localizer.Instance}}"/>
-              <Button Grid.Column="1" Command="{Binding ApplySocksHostCommand}"
-                      Content="{Binding [Common_Apply], Source={x:Static loc:Localizer.Instance}}"/>
-            </Grid>
-            <TextBox Text="{Binding SocksUsername}"
-                     PlaceholderText="{Binding [Settings_SocksUsername], Source={x:Static loc:Localizer.Instance}}"/>
-            <TextBox Text="{Binding SocksPassword}" PasswordChar="•"
-                     PlaceholderText="{Binding [Settings_SocksPassword], Source={x:Static loc:Localizer.Instance}}"/>
-            <!-- Подписи длинные — в один ряд не помещаются, ставим в столбик на всю ширину карточки. -->
-            <StackPanel Spacing="8">
-              <Button HorizontalAlignment="Stretch" Command="{Binding ApplySocksAuthCommand}"
-                      Content="{Binding [Settings_SaveAuth], Source={x:Static loc:Localizer.Instance}}"/>
-              <Button HorizontalAlignment="Stretch" Command="{Binding ClearSocksAuthCommand}"
-                      Content="{Binding [Settings_ClearAuth], Source={x:Static loc:Localizer.Instance}}"/>
-            </StackPanel>
-          </StackPanel>
-        </Border>
-
-        <Border Classes="card">
-          <StackPanel>
-            <TextBlock Classes="header"
-                       Text="{Binding [Settings_Protocol], Source={x:Static loc:Localizer.Instance}}"/>
-            <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding ProtocolOptions}" SelectedItem="{Binding SelectedProtocol}"/>
-          </StackPanel>
-        </Border>
-
-        <Border Classes="card">
-          <StackPanel>
-            <TextBlock Classes="header"
-                       Text="{Binding [Settings_Channel], Source={x:Static loc:Localizer.Instance}}"/>
-            <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding ChannelOptions}" SelectedItem="{Binding SelectedChannel}"/>
-          </StackPanel>
-        </Border>
-
-        <Border Classes="card">
-          <StackPanel>
-            <TextBlock Classes="header"
-                       Text="{Binding [Settings_Routing], Source={x:Static loc:Localizer.Instance}}"/>
-            <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding RoutingOptions}" SelectedItem="{Binding SelectedRouting}"/>
-            <Button HorizontalAlignment="Stretch" Command="{Binding CreateRouteScriptCommand}" IsEnabled="{Binding !IsBusy}"
-                    IsVisible="{Binding IsRouteScriptAvailable}"
-                    Content="{Binding [Settings_CreateRouteScript], Source={x:Static loc:Localizer.Instance}}"/>
-          </StackPanel>
-        </Border>
-
-        <Border Classes="card">
-          <StackPanel>
-            <TextBlock Classes="header"
-                       Text="{Binding [Settings_TunInterfaceSection], Source={x:Static loc:Localizer.Instance}}"/>
-            <TextBlock TextWrapping="Wrap"
-                       Text="{Binding [Settings_TunDeviceName], Source={x:Static loc:Localizer.Instance}}"/>
-            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-              <TextBox Grid.Column="0" Text="{Binding TunDeviceName}"
-                       PlaceholderText="{Binding [Settings_TunDeviceNamePlaceholder], Source={x:Static loc:Localizer.Instance}}"/>
-              <Button Grid.Column="1" Name="ApplyTunDeviceNameButton" Command="{Binding ApplyTunDeviceNameCommand}"
-                      Content="{Binding [Common_Apply], Source={x:Static loc:Localizer.Instance}}"/>
-            </Grid>
-            <!-- Тумблер + «?» со справкой: подпись длинная, переносим (Wrap+MaxWidth). -->
-            <StackPanel Orientation="Horizontal" Spacing="6">
-              <ToggleSwitch IsChecked="{Binding TunDeviceNameUseExisting}">
-                <ToggleSwitch.OnContent>
-                  <TextBlock TextWrapping="Wrap" MaxWidth="200"
-                             Text="{Binding [Settings_TunUseExisting], Source={x:Static loc:Localizer.Instance}}"/>
-                </ToggleSwitch.OnContent>
-                <ToggleSwitch.OffContent>
-                  <TextBlock TextWrapping="Wrap" MaxWidth="200"
-                             Text="{Binding [Settings_TunUseExisting], Source={x:Static loc:Localizer.Instance}}"/>
-                </ToggleSwitch.OffContent>
-              </ToggleSwitch>
-              <Border Width="17" Height="17" CornerRadius="9" BorderThickness="1"
-                      BorderBrush="{DynamicResource SystemAccentColor}"
-                      VerticalAlignment="Center" Cursor="Help">
-                <TextBlock Text="?" FontSize="11" FontWeight="SemiBold"
-                           Foreground="{DynamicResource SystemAccentColor}"
-                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                <ToolTip.Tip>
-                  <TextBlock TextWrapping="Wrap" MaxWidth="300"
-                             Text="{Binding [Settings_TunUseExistingHelp], Source={x:Static loc:Localizer.Instance}}"/>
-                </ToolTip.Tip>
-              </Border>
-            </StackPanel>
-          </StackPanel>
-        </Border>
-
-        <Border Classes="card">
-          <StackPanel>
-            <TextBlock Classes="header"
-                       Text="{Binding [Settings_Dns], Source={x:Static loc:Localizer.Instance}}"/>
-            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-              <TextBox Grid.Column="0" Text="{Binding DnsUpstream}"
-                       PlaceholderText="{Binding [Settings_DnsPlaceholder], Source={x:Static loc:Localizer.Instance}}"/>
-              <Button Grid.Column="1" Name="ApplyDnsButton" Command="{Binding ApplyDnsCommand}"
-                      Content="{Binding [Common_Apply], Source={x:Static loc:Localizer.Instance}}"/>
-            </Grid>
-            <!-- Быстрые пресеты: бренды не переводятся, поэтому Content — литералы.
-                 CommandParameter — публичный upstream, уходит в config set-dns как есть. -->
-            <WrapPanel Orientation="Horizontal">
-              <WrapPanel.Styles>
-                <Style Selector="Button">
-                  <Setter Property="Margin" Value="0,6,6,0"/>
-                </Style>
-              </WrapPanel.Styles>
-              <Button Content="AdGuard" Command="{Binding SelectDnsPresetCommand}" CommandParameter="94.140.14.14"/>
-              <Button Content="AdGuard Family" Command="{Binding SelectDnsPresetCommand}" CommandParameter="94.140.14.15"/>
-              <Button Content="Cloudflare" Command="{Binding SelectDnsPresetCommand}" CommandParameter="1.1.1.1"/>
-              <Button Content="Quad9" Command="{Binding SelectDnsPresetCommand}" CommandParameter="9.9.9.9"/>
-              <Button Content="Google" Command="{Binding SelectDnsPresetCommand}" CommandParameter="8.8.8.8"/>
-            </WrapPanel>
-          </StackPanel>
-        </Border>
-
-        <Border Classes="card">
-          <StackPanel>
-            <TextBlock Classes="header"
-                       Text="{Binding [Settings_ExclusionsDetectionSection], Source={x:Static loc:Localizer.Instance}}"/>
-            <!-- Тумблеры + «?» со справкой: подписи длинные, переносим (Wrap+MaxWidth). -->
-            <StackPanel Orientation="Horizontal" Spacing="6">
-              <ToggleSwitch IsChecked="{Binding ExclusionsTcpEarlyAck}">
-                <ToggleSwitch.OnContent>
-                  <TextBlock TextWrapping="Wrap" MaxWidth="200"
-                             Text="{Binding [Settings_ExclusionsTcpEarlyAck], Source={x:Static loc:Localizer.Instance}}"/>
-                </ToggleSwitch.OnContent>
-                <ToggleSwitch.OffContent>
-                  <TextBlock TextWrapping="Wrap" MaxWidth="200"
-                             Text="{Binding [Settings_ExclusionsTcpEarlyAck], Source={x:Static loc:Localizer.Instance}}"/>
-                </ToggleSwitch.OffContent>
-              </ToggleSwitch>
-              <Border Width="17" Height="17" CornerRadius="9" BorderThickness="1"
-                      BorderBrush="{DynamicResource SystemAccentColor}"
-                      VerticalAlignment="Center" Cursor="Help">
-                <TextBlock Text="?" FontSize="11" FontWeight="SemiBold"
-                           Foreground="{DynamicResource SystemAccentColor}"
-                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                <ToolTip.Tip>
-                  <TextBlock TextWrapping="Wrap" MaxWidth="300"
-                             Text="{Binding [Settings_ExclusionsTcpEarlyAckHelp], Source={x:Static loc:Localizer.Instance}}"/>
-                </ToolTip.Tip>
-              </Border>
-            </StackPanel>
-            <StackPanel Orientation="Horizontal" Spacing="6">
-              <ToggleSwitch IsChecked="{Binding ExclusionsPreresolve}">
-                <ToggleSwitch.OnContent>
-                  <TextBlock TextWrapping="Wrap" MaxWidth="200"
-                             Text="{Binding [Settings_ExclusionsPreresolve], Source={x:Static loc:Localizer.Instance}}"/>
-                </ToggleSwitch.OnContent>
-                <ToggleSwitch.OffContent>
-                  <TextBlock TextWrapping="Wrap" MaxWidth="200"
-                             Text="{Binding [Settings_ExclusionsPreresolve], Source={x:Static loc:Localizer.Instance}}"/>
-                </ToggleSwitch.OffContent>
-              </ToggleSwitch>
-              <Border Width="17" Height="17" CornerRadius="9" BorderThickness="1"
-                      BorderBrush="{DynamicResource SystemAccentColor}"
-                      VerticalAlignment="Center" Cursor="Help">
-                <TextBlock Text="?" FontSize="11" FontWeight="SemiBold"
-                           Foreground="{DynamicResource SystemAccentColor}"
-                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                <ToolTip.Tip>
-                  <TextBlock TextWrapping="Wrap" MaxWidth="300"
-                             Text="{Binding [Settings_ExclusionsPreresolveHelp], Source={x:Static loc:Localizer.Instance}}"/>
-                </ToolTip.Tip>
-              </Border>
-            </StackPanel>
-            <TextBlock TextWrapping="Wrap"
-                       Text="{Binding [Settings_ExclusionsPreresolveMax], Source={x:Static loc:Localizer.Instance}}"/>
-            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-              <TextBox Grid.Column="0" Text="{Binding ExclusionsPreresolveMaxQueries}" PlaceholderText="50"/>
-              <Button Grid.Column="1" Name="ApplyPreresolveMaxQueriesButton" Command="{Binding ApplyPreresolveMaxQueriesCommand}"
-                      Content="{Binding [Common_Apply], Source={x:Static loc:Localizer.Instance}}"/>
-            </Grid>
-            <TextBlock TextWrapping="Wrap"
-                       Text="{Binding [Settings_ExclusionsScannablePorts], Source={x:Static loc:Localizer.Instance}}"/>
-            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-              <TextBox Grid.Column="0" Text="{Binding ExclusionsScannablePorts}"
-                       PlaceholderText="{Binding [Settings_ExclusionsScannablePortsPlaceholder], Source={x:Static loc:Localizer.Instance}}"/>
-              <Button Grid.Column="1" Name="ApplyScannablePortsButton" Command="{Binding ApplyScannablePortsCommand}"
-                      Content="{Binding [Common_Apply], Source={x:Static loc:Localizer.Instance}}"/>
-            </Grid>
-          </StackPanel>
-        </Border>
-
-        <!-- «Запуск» и блок флажков — две самые высокие карточки, ставим их парой в одну строку. -->
-        <Border Classes="card">
-          <StackPanel>
-            <TextBlock Classes="header"
-                       Text="{Binding [Settings_StartupSection], Source={x:Static loc:Localizer.Instance}}"/>
-            <ToggleSwitch IsChecked="{Binding AutoConnectEnabled}"
-                          OnContent="{Binding [Settings_AutoConnect], Source={x:Static loc:Localizer.Instance}}"
-                          OffContent="{Binding [Settings_AutoConnect], Source={x:Static loc:Localizer.Instance}}"/>
-            <StackPanel Margin="24,0,0,0" IsEnabled="{Binding AutoConnectEnabled}">
-              <RadioButton GroupName="AutoConnectTarget"
-                           IsChecked="{Binding !AutoConnectUseFastest}"
-                           Content="{Binding [Settings_AutoConnectLast], Source={x:Static loc:Localizer.Instance}}"/>
-              <RadioButton GroupName="AutoConnectTarget"
-                           IsChecked="{Binding AutoConnectUseFastest}"
-                           Content="{Binding [Settings_AutoConnectFastest], Source={x:Static loc:Localizer.Instance}}"/>
-            </StackPanel>
-            <ToggleSwitch IsChecked="{Binding AutostartEnabled}"
-                          OnContent="{Binding [Settings_Autostart], Source={x:Static loc:Localizer.Instance}}"
-                          OffContent="{Binding [Settings_Autostart], Source={x:Static loc:Localizer.Instance}}"/>
-            <!-- Ключ автозапуска, а не отдельная настройка приложения: без автозапуска писать
-                 его некуда, поэтому тумблер доступен только вместе с ним. -->
-            <StackPanel Margin="24,0,0,0" IsEnabled="{Binding AutostartEnabled}">
-              <ToggleSwitch IsChecked="{Binding StartMinimized}"
-                            OnContent="{Binding [Settings_StartMinimized], Source={x:Static loc:Localizer.Instance}}"
-                            OffContent="{Binding [Settings_StartMinimized], Source={x:Static loc:Localizer.Instance}}"/>
-            </StackPanel>
-            <ToggleSwitch IsChecked="{Binding CheckAppUpdates}"
-                          OnContent="{Binding [Settings_CheckAppUpdates], Source={x:Static loc:Localizer.Instance}}"
-                          OffContent="{Binding [Settings_CheckAppUpdates], Source={x:Static loc:Localizer.Instance}}"/>
-            <!-- Тумблер + «?» со справкой. Подпись длинная и на разных языках разной длины —
-                 переносим (Wrap+MaxWidth), иначе ToggleSwitch тянет текст в одну строку. -->
-            <StackPanel Orientation="Horizontal" Spacing="6">
-              <ToggleSwitch IsChecked="{Binding KillSwitchEnabled}">
-                <ToggleSwitch.OnContent>
-                  <TextBlock TextWrapping="Wrap" MaxWidth="200"
-                             Text="{Binding [Settings_KillSwitch], Source={x:Static loc:Localizer.Instance}}"/>
-                </ToggleSwitch.OnContent>
-                <ToggleSwitch.OffContent>
-                  <TextBlock TextWrapping="Wrap" MaxWidth="200"
-                             Text="{Binding [Settings_KillSwitch], Source={x:Static loc:Localizer.Instance}}"/>
-                </ToggleSwitch.OffContent>
-              </ToggleSwitch>
-              <!-- Кружок «?»: при наведении — справка о том, что делает kill switch (и чего НЕ делает). -->
-              <Border Width="17" Height="17" CornerRadius="9" BorderThickness="1"
-                      BorderBrush="{DynamicResource SystemAccentColor}"
-                      VerticalAlignment="Center" Cursor="Help">
-                <TextBlock Text="?" FontSize="11" FontWeight="SemiBold"
-                           Foreground="{DynamicResource SystemAccentColor}"
-                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                <ToolTip.Tip>
-                  <TextBlock TextWrapping="Wrap" MaxWidth="300"
-                             Text="{Binding [Settings_KillSwitchHelp], Source={x:Static loc:Localizer.Instance}}"/>
-                </ToolTip.Tip>
-              </Border>
-            </StackPanel>
-            <!-- Сообщения о потере VPN: тумблер + «?» со справкой, как у kill switch выше. -->
-            <StackPanel Orientation="Horizontal" Spacing="6">
-              <ToggleSwitch IsChecked="{Binding ConnectionAlerts}">
-                <ToggleSwitch.OnContent>
-                  <TextBlock TextWrapping="Wrap" MaxWidth="200"
-                             Text="{Binding [Settings_ConnectionAlerts], Source={x:Static loc:Localizer.Instance}}"/>
-                </ToggleSwitch.OnContent>
-                <ToggleSwitch.OffContent>
-                  <TextBlock TextWrapping="Wrap" MaxWidth="200"
-                             Text="{Binding [Settings_ConnectionAlerts], Source={x:Static loc:Localizer.Instance}}"/>
-                </ToggleSwitch.OffContent>
-              </ToggleSwitch>
-              <Border Width="17" Height="17" CornerRadius="9" BorderThickness="1"
-                      BorderBrush="{DynamicResource SystemAccentColor}"
-                      VerticalAlignment="Center" Cursor="Help">
-                <TextBlock Text="?" FontSize="11" FontWeight="SemiBold"
-                           Foreground="{DynamicResource SystemAccentColor}"
-                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                <ToolTip.Tip>
-                  <TextBlock TextWrapping="Wrap" MaxWidth="300"
-                             Text="{Binding [Settings_ConnectionAlertsHelp], Source={x:Static loc:Localizer.Instance}}"/>
-                </ToolTip.Tip>
-              </Border>
-            </StackPanel>
-            <!-- Свой лог приложения: тумблер + «?» со справкой, как у kill switch выше. -->
-            <StackPanel Orientation="Horizontal" Spacing="6">
-              <ToggleSwitch IsChecked="{Binding LoggingEnabled}">
-                <ToggleSwitch.OnContent>
-                  <TextBlock TextWrapping="Wrap" MaxWidth="200"
-                             Text="{Binding [Settings_Logging], Source={x:Static loc:Localizer.Instance}}"/>
-                </ToggleSwitch.OnContent>
-                <ToggleSwitch.OffContent>
-                  <TextBlock TextWrapping="Wrap" MaxWidth="200"
-                             Text="{Binding [Settings_Logging], Source={x:Static loc:Localizer.Instance}}"/>
-                </ToggleSwitch.OffContent>
-              </ToggleSwitch>
-              <Border Width="17" Height="17" CornerRadius="9" BorderThickness="1"
-                      BorderBrush="{DynamicResource SystemAccentColor}"
-                      VerticalAlignment="Center" Cursor="Help">
-                <TextBlock Text="?" FontSize="11" FontWeight="SemiBold"
-                           Foreground="{DynamicResource SystemAccentColor}"
-                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                <ToolTip.Tip>
-                  <TextBlock TextWrapping="Wrap" MaxWidth="300"
-                             Text="{Binding [Settings_LoggingHelp], Source={x:Static loc:Localizer.Instance}}"/>
-                </ToolTip.Tip>
-              </Border>
-            </StackPanel>
-          </StackPanel>
-        </Border>
-
-        <Border Classes="card">
-          <StackPanel Spacing="2">
-            <ToggleSwitch IsChecked="{Binding ChangeSystemDns}"
-                          OnContent="{Binding [Settings_ChangeSystemDns], Source={x:Static loc:Localizer.Instance}}"
-                          OffContent="{Binding [Settings_ChangeSystemDns], Source={x:Static loc:Localizer.Instance}}"/>
-            <ToggleSwitch IsChecked="{Binding PostQuantum}"
-                          OnContent="{Binding [Settings_PostQuantum], Source={x:Static loc:Localizer.Instance}}"
-                          OffContent="{Binding [Settings_PostQuantum], Source={x:Static loc:Localizer.Instance}}"/>
-            <ToggleSwitch IsChecked="{Binding ShowNotifications}"
-                          OnContent="{Binding [Settings_ShowNotifications], Source={x:Static loc:Localizer.Instance}}"
-                          OffContent="{Binding [Settings_ShowNotifications], Source={x:Static loc:Localizer.Instance}}"/>
-            <ToggleSwitch IsChecked="{Binding DebugLogging}"
-                          OnContent="{Binding [Settings_DebugLogging], Source={x:Static loc:Localizer.Instance}}"
-                          OffContent="{Binding [Settings_DebugLogging], Source={x:Static loc:Localizer.Instance}}"/>
-            <ToggleSwitch IsChecked="{Binding CrashReporting}"
-                          OnContent="{Binding [Settings_CrashReporting], Source={x:Static loc:Localizer.Instance}}"
-                          OffContent="{Binding [Settings_CrashReporting], Source={x:Static loc:Localizer.Instance}}"/>
-            <ToggleSwitch IsChecked="{Binding Telemetry}"
-                          OnContent="{Binding [Settings_Telemetry], Source={x:Static loc:Localizer.Instance}}"
-                          OffContent="{Binding [Settings_Telemetry], Source={x:Static loc:Localizer.Instance}}"/>
-            <ToggleSwitch IsChecked="{Binding ShowHints}"
-                          OnContent="{Binding [Settings_ShowHints], Source={x:Static loc:Localizer.Instance}}"
-                          OffContent="{Binding [Settings_ShowHints], Source={x:Static loc:Localizer.Instance}}"/>
-          </StackPanel>
-        </Border>
-
-        <Border Classes="card">
-          <StackPanel>
-            <TextBlock Classes="header"
-                       Text="{Binding [Settings_InterfaceOverride], Source={x:Static loc:Localizer.Instance}}"/>
-            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-              <TextBox Grid.Column="0" Text="{Binding InterfaceOverride}"
-                       PlaceholderText="{Binding [Settings_InterfacePlaceholder], Source={x:Static loc:Localizer.Instance}}"/>
-              <Button Grid.Column="1" Command="{Binding ApplyInterfaceOverrideCommand}"
-                      Content="{Binding [Common_Apply], Source={x:Static loc:Localizer.Instance}}"/>
-            </Grid>
-          </StackPanel>
-        </Border>
-
-      </WrapPanel>
-
-      <!-- Действия и статус — на всю ширину под карточками. -->
-      <StackPanel Orientation="Horizontal" Spacing="8">
-        <Button Command="{Binding ExportLogsCommand}" IsEnabled="{Binding !IsBusy}"
-                Content="{Binding [Settings_ExportLogs], Source={x:Static loc:Localizer.Instance}}"/>
-        <TextBlock VerticalAlignment="Center" Foreground="MediumSeaGreen" Text="{Binding StatusText}"
-                   IsVisible="{Binding StatusText, Converter={x:Static ObjectConverters.IsNotNull}}"/>
       </StackPanel>
 
-      <TextBlock Foreground="IndianRed" TextWrapping="Wrap" Text="{Binding Error}"
-                 IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+      <!-- Панели всех категорий лежат в одном Panel: не выбранная скрыта, переключение не
+           перестраивает страницу. Страница строится при первом показе. -->
+      <Grid Grid.Row="1" ColumnDefinitions="Auto,*" ColumnSpacing="16" Margin="0,14,0,0">
+        <ListBox Name="CategoryList" Grid.Column="0" Width="180" VerticalAlignment="Top"
+                 Background="Transparent" BorderThickness="0" Padding="0"
+                 ScrollViewer.VerticalScrollBarVisibility="Disabled"
+                 ItemContainerTheme="{StaticResource CategoryItem}"
+                 SelectedIndex="{Binding CategoryIndex, Mode=TwoWay}">
+          <ListBoxItem>
+            <TextBlock TextWrapping="Wrap"
+                       Text="{Binding [Settings_CategoryGeneral], Source={x:Static loc:Localizer.Instance}}"/>
+          </ListBoxItem>
+          <ListBoxItem>
+            <TextBlock TextWrapping="Wrap"
+                       Text="{Binding [Settings_CategoryConnection], Source={x:Static loc:Localizer.Instance}}"/>
+          </ListBoxItem>
+          <ListBoxItem>
+            <TextBlock TextWrapping="Wrap"
+                       Text="{Binding [Settings_CategoryTunnel], Source={x:Static loc:Localizer.Instance}}"/>
+          </ListBoxItem>
+          <ListBoxItem>
+            <TextBlock TextWrapping="Wrap"
+                       Text="{Binding [Settings_CategoryStartup], Source={x:Static loc:Localizer.Instance}}"/>
+          </ListBoxItem>
+          <ListBoxItem>
+            <TextBlock TextWrapping="Wrap"
+                       Text="{Binding [Settings_CategoryPrivacy], Source={x:Static loc:Localizer.Instance}}"/>
+          </ListBoxItem>
+        </ListBox>
+        <Panel Grid.Column="1">
+          <v:ConfigGeneralPage/>
+          <v:ConfigConnectionPage/>
+          <v:ConfigTunnelPage/>
+          <v:ConfigStartupPage/>
+          <v:ConfigPrivacyPage/>
+        </Panel>
+      </Grid>
 
-    </StackPanel>
+      <!-- Статус и ошибка — на всю ширину под страницами, видны из любой категории. -->
+      <StackPanel Grid.Row="2" Spacing="4" Margin="0,12,0,0">
+        <TextBlock VerticalAlignment="Center" Foreground="MediumSeaGreen" Text="{Binding StatusText}"
+                   IsVisible="{Binding StatusText, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+        <TextBlock Foreground="IndianRed" TextWrapping="Wrap" Text="{Binding Error}"
+                   IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+      </StackPanel>
+    </Grid>
 
-    <!-- Пока грузим — одинаковые карточки-заглушки вместо формы: раскладку каждой карточки
-         не повторяем, важен лишь общий силуэт из двух колонок (тот же WrapPanel). -->
-    <ItemsControl Name="ConfigSkeleton" IsVisible="{Binding IsLoading}"
-                  ItemsSource="{Binding SkeletonCards}"
-                  Margin="20" MaxWidth="746" HorizontalAlignment="Center" VerticalAlignment="Top"
-                  ToolTip.Tip="{Binding [Locations_Loading], Source={x:Static loc:Localizer.Instance}}">
-      <ItemsControl.ItemsPanel>
-        <ItemsPanelTemplate>
-          <WrapPanel Orientation="Horizontal"/>
-        </ItemsPanelTemplate>
-      </ItemsControl.ItemsPanel>
-      <ItemsControl.ItemTemplate>
-        <DataTemplate>
-          <Border Classes="card">
-            <StackPanel>
-              <Border Classes="skeleton" Height="14" Width="120" HorizontalAlignment="Left"/>
-              <Border Classes="skeleton" Height="30" HorizontalAlignment="Stretch"/>
-            </StackPanel>
-          </Border>
-        </DataTemplate>
-      </ItemsControl.ItemTemplate>
-    </ItemsControl>
+    <!-- Пока грузим — силуэт формы: пять заглушек в колонке навигации и две группы строк. -->
+    <Grid Name="ConfigSkeleton" Margin="16" ColumnDefinitions="180,16,*" IsVisible="{Binding IsLoading}"
+          ToolTip.Tip="{Binding [Locations_Loading], Source={x:Static loc:Localizer.Instance}}">
+      <StackPanel Grid.Column="0">
+        <Border Classes="skeleton" Height="16" Width="120" HorizontalAlignment="Left" Margin="0,10"/>
+        <Border Classes="skeleton" Height="16" Width="140" HorizontalAlignment="Left" Margin="0,6"/>
+        <Border Classes="skeleton" Height="16" Width="110" HorizontalAlignment="Left" Margin="0,6"/>
+        <Border Classes="skeleton" Height="16" Width="150" HorizontalAlignment="Left" Margin="0,6"/>
+        <Border Classes="skeleton" Height="16" Width="160" HorizontalAlignment="Left" Margin="0,6"/>
+      </StackPanel>
+      <StackPanel Grid.Column="2" Spacing="18">
+        <Border Classes="group">
+          <StackPanel>
+            <Grid ColumnDefinitions="*,Auto" Margin="14,8">
+              <Border Classes="skeleton" Height="14" Width="160" HorizontalAlignment="Left"
+                      VerticalAlignment="Center"/>
+              <Border Classes="skeleton" Height="28" Width="120" Grid.Column="1"/>
+            </Grid>
+            <Grid ColumnDefinitions="*,Auto" Margin="14,8">
+              <Border Classes="skeleton" Height="14" Width="160" HorizontalAlignment="Left"
+                      VerticalAlignment="Center"/>
+              <Border Classes="skeleton" Height="28" Width="120" Grid.Column="1"/>
+            </Grid>
+            <Grid ColumnDefinitions="*,Auto" Margin="14,8">
+              <Border Classes="skeleton" Height="14" Width="160" HorizontalAlignment="Left"
+                      VerticalAlignment="Center"/>
+              <Border Classes="skeleton" Height="28" Width="120" Grid.Column="1"/>
+            </Grid>
+          </StackPanel>
+        </Border>
+        <Border Classes="group">
+          <StackPanel>
+            <Grid ColumnDefinitions="*,Auto" Margin="14,8">
+              <Border Classes="skeleton" Height="14" Width="160" HorizontalAlignment="Left"
+                      VerticalAlignment="Center"/>
+              <Border Classes="skeleton" Height="28" Width="120" Grid.Column="1"/>
+            </Grid>
+            <Grid ColumnDefinitions="*,Auto" Margin="14,8">
+              <Border Classes="skeleton" Height="14" Width="160" HorizontalAlignment="Left"
+                      VerticalAlignment="Center"/>
+              <Border Classes="skeleton" Height="28" Width="120" Grid.Column="1"/>
+            </Grid>
+            <Grid ColumnDefinitions="*,Auto" Margin="14,8">
+              <Border Classes="skeleton" Height="14" Width="160" HorizontalAlignment="Left"
+                      VerticalAlignment="Center"/>
+              <Border Classes="skeleton" Height="28" Width="120" Grid.Column="1"/>
+            </Grid>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </Grid>
 
     <!-- Сбой загрузки — текст ошибки и кнопка «Обновить» вместо формы с чужими значениями. -->
     <StackPanel Name="ConfigLoadError"
@@ -496,6 +227,5 @@
               Content="{Binding [Common_Refresh], Source={x:Static loc:Localizer.Instance}}"/>
     </StackPanel>
 
-    </Grid>
-  </ScrollViewer>
+  </Grid>
 </UserControl>

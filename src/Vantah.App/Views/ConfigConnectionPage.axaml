@@ -1,0 +1,145 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:Vantah.App.ViewModels"
+             xmlns:loc="clr-namespace:Vantah.App.Localization"
+             x:Class="Vantah.App.Views.ConfigConnectionPage"
+             x:DataType="vm:ConfigViewModel">
+
+  <ScrollViewer Name="PageConnection" IsVisible="{Binding ShowConnection}">
+    <StackPanel Spacing="18">
+      <Border Classes="group">
+        <StackPanel>
+          <Grid Classes="row" ColumnDefinitions="*,Auto">
+            <!-- Подписи TUN и SOCKS — технические имена, не переводятся. -->
+            <TextBlock Grid.Column="0" Classes="label"
+                       Text="{Binding [Settings_Mode], Source={x:Static loc:Localizer.Instance}}"/>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+              <TextBlock Text="TUN" VerticalAlignment="Center"/>
+              <ToggleSwitch IsChecked="{Binding IsSocksMode}"
+                            AutomationProperties.Name="{Binding [Settings_Mode], Source={x:Static loc:Localizer.Instance}}"/>
+              <TextBlock Text="SOCKS" VerticalAlignment="Center"/>
+            </StackPanel>
+          </Grid>
+          <Border Classes="separator"/>
+          <Grid Classes="row" ColumnDefinitions="*,Auto">
+            <TextBlock Grid.Column="0" Classes="label"
+                       Text="{Binding [Settings_Protocol], Source={x:Static loc:Localizer.Instance}}"/>
+            <ComboBox Grid.Column="1" MinWidth="220" ItemsSource="{Binding ProtocolOptions}"
+                      SelectedItem="{Binding SelectedProtocol}"/>
+          </Grid>
+          <Border Classes="separator"/>
+          <Grid Classes="row" ColumnDefinitions="*,Auto">
+            <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
+              <TextBlock Classes="label"
+                         Text="{Binding [Settings_InterfaceOverride], Source={x:Static loc:Localizer.Instance}}"/>
+              <TextBlock Classes="hint"
+                         Text="{Binding [Settings_EmptyIsDefaultHint], Source={x:Static loc:Localizer.Instance}}"/>
+            </StackPanel>
+            <Grid Grid.Column="1" ColumnDefinitions="Auto,Auto" ColumnSpacing="8" VerticalAlignment="Center">
+              <TextBox Grid.Column="0" Width="220" Text="{Binding InterfaceOverride}"
+                      PlaceholderText="{Binding [Settings_InterfacePlaceholder], Source={x:Static loc:Localizer.Instance}}"/>
+              <Button Grid.Column="1" Command="{Binding ApplyInterfaceOverrideCommand}"
+                      Content="{Binding [Common_Apply], Source={x:Static loc:Localizer.Instance}}"/>
+            </Grid>
+          </Grid>
+        </StackPanel>
+      </Border>
+
+      <StackPanel Spacing="6" IsVisible="{Binding IsSocksMode}">
+        <TextBlock Classes="header"
+                   Text="{Binding [Settings_SocksSection], Source={x:Static loc:Localizer.Instance}}"/>
+        <Border Classes="group">
+          <StackPanel>
+            <Grid Classes="row" ColumnDefinitions="*,Auto">
+              <TextBlock Grid.Column="0" Classes="label"
+                         Text="{Binding [Settings_SocksPort], Source={x:Static loc:Localizer.Instance}}"/>
+              <Grid Grid.Column="1" ColumnDefinitions="Auto,Auto" ColumnSpacing="8" VerticalAlignment="Center">
+                <TextBox Grid.Column="0" Width="220" Text="{Binding SocksPort}"
+                      PlaceholderText="{Binding [Settings_SocksPort], Source={x:Static loc:Localizer.Instance}}"/>
+                <Button Grid.Column="1" Command="{Binding ApplySocksPortCommand}"
+                        Content="{Binding [Common_Apply], Source={x:Static loc:Localizer.Instance}}"/>
+              </Grid>
+            </Grid>
+            <Border Classes="separator"/>
+            <Grid Classes="row" ColumnDefinitions="*,Auto">
+              <TextBlock Grid.Column="0" Classes="label"
+                         Text="{Binding [Settings_SocksHost], Source={x:Static loc:Localizer.Instance}}"/>
+              <Grid Grid.Column="1" ColumnDefinitions="Auto,Auto" ColumnSpacing="8" VerticalAlignment="Center">
+                <TextBox Grid.Column="0" Width="220" Text="{Binding SocksHost}"
+                      PlaceholderText="{Binding [Settings_SocksHost], Source={x:Static loc:Localizer.Instance}}"/>
+                <Button Grid.Column="1" Command="{Binding ApplySocksHostCommand}"
+                        Content="{Binding [Common_Apply], Source={x:Static loc:Localizer.Instance}}"/>
+              </Grid>
+            </Grid>
+            <Border Classes="separator"/>
+            <Grid Classes="row" ColumnDefinitions="*,Auto">
+              <TextBlock Grid.Column="0" Classes="label"
+                         Text="{Binding [Settings_SocksUsername], Source={x:Static loc:Localizer.Instance}}"/>
+              <TextBox Grid.Column="1" Width="220" VerticalAlignment="Center" Text="{Binding SocksUsername}"
+                      PlaceholderText="{Binding [Settings_SocksUsername], Source={x:Static loc:Localizer.Instance}}"/>
+            </Grid>
+            <Border Classes="separator"/>
+            <Grid Classes="row" ColumnDefinitions="*,Auto">
+              <TextBlock Grid.Column="0" Classes="label"
+                         Text="{Binding [Settings_SocksPassword], Source={x:Static loc:Localizer.Instance}}"/>
+              <TextBox Grid.Column="1" Width="220" VerticalAlignment="Center" PasswordChar="•"
+                      Text="{Binding SocksPassword}"
+                      PlaceholderText="{Binding [Settings_SocksPassword], Source={x:Static loc:Localizer.Instance}}"/>
+            </Grid>
+            <!-- Обе кнопки в одной дочерней строке: рядом с полем они сжимали колонку подписи. -->
+            <Grid Classes="row" ColumnDefinitions="*,Auto">
+              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                <Button Command="{Binding ApplySocksAuthCommand}"
+                        Content="{Binding [Settings_SaveAuth], Source={x:Static loc:Localizer.Instance}}"/>
+                <Button Command="{Binding ClearSocksAuthCommand}"
+                        Content="{Binding [Settings_ClearAuth], Source={x:Static loc:Localizer.Instance}}"/>
+              </StackPanel>
+            </Grid>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+
+      <Border Classes="group">
+        <StackPanel>
+          <Grid Classes="row" ColumnDefinitions="*,Auto">
+            <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
+              <TextBlock Classes="label"
+                         Text="{Binding [Settings_Dns], Source={x:Static loc:Localizer.Instance}}"/>
+              <TextBlock Classes="hint"
+                         Text="{Binding [Settings_DnsEmptyHint], Source={x:Static loc:Localizer.Instance}}"/>
+            </StackPanel>
+            <Grid Grid.Column="1" ColumnDefinitions="Auto,Auto" ColumnSpacing="8" VerticalAlignment="Center">
+              <TextBox Grid.Column="0" Width="220" Text="{Binding DnsUpstream}"
+                      PlaceholderText="{Binding [Settings_DnsPlaceholder], Source={x:Static loc:Localizer.Instance}}"/>
+              <Button Grid.Column="1" Name="ApplyDnsButton" Command="{Binding ApplyDnsCommand}"
+                      Content="{Binding [Common_Apply], Source={x:Static loc:Localizer.Instance}}"/>
+            </Grid>
+          </Grid>
+          <Grid Classes="row" ColumnDefinitions="*,Auto">
+            <!-- Быстрые пресеты: бренды не переводятся, поэтому Content — литералы.
+                 CommandParameter — публичный upstream, уходит в config set-dns как есть. -->
+            <WrapPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" MaxWidth="330">
+              <Button Margin="0,6,6,0" Content="AdGuard" Command="{Binding SelectDnsPresetCommand}"
+                      CommandParameter="94.140.14.14"/>
+              <Button Margin="0,6,6,0" Content="AdGuard Family" Command="{Binding SelectDnsPresetCommand}"
+                      CommandParameter="94.140.14.15"/>
+              <Button Margin="0,6,6,0" Content="Cloudflare" Command="{Binding SelectDnsPresetCommand}"
+                      CommandParameter="1.1.1.1"/>
+              <Button Margin="0,6,6,0" Content="Quad9" Command="{Binding SelectDnsPresetCommand}"
+                      CommandParameter="9.9.9.9"/>
+              <Button Margin="0,6,6,0" Content="Google" Command="{Binding SelectDnsPresetCommand}"
+                      CommandParameter="8.8.8.8"/>
+            </WrapPanel>
+          </Grid>
+          <Border Classes="separator"/>
+          <Grid Classes="row" ColumnDefinitions="*,Auto">
+            <TextBlock Grid.Column="0" Classes="label"
+                       Text="{Binding [Settings_ChangeSystemDns], Source={x:Static loc:Localizer.Instance}}"/>
+            <ToggleSwitch Grid.Column="1" IsChecked="{Binding ChangeSystemDns}"
+                          AutomationProperties.Name="{Binding [Settings_ChangeSystemDns], Source={x:Static loc:Localizer.Instance}}"/>
+          </Grid>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

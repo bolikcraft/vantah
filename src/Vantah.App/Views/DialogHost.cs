@@ -20,11 +20,12 @@ public sealed class DialogHost
     /// и обязано пережить смену языка интерфейса.
     /// </summary>
     public DialogWindow Open(string key, Func<string> title, Func<Control> createContent, Window owner,
-                             double width = 560, double height = 720)
+                             double width = 560, double height = 720,
+                             double minWidth = 0, double minHeight = 0)
     {
         if (!_windows.TryGetValue(key, out var window))
         {
-            window = new DialogWindow(title, createContent(), width, height);
+            window = new DialogWindow(title, createContent(), width, height, minWidth, minHeight);
             _windows[key] = window;
         }
 

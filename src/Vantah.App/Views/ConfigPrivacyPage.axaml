@@ -1,0 +1,73 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:Vantah.App.ViewModels"
+             xmlns:loc="clr-namespace:Vantah.App.Localization"
+             x:Class="Vantah.App.Views.ConfigPrivacyPage"
+             x:DataType="vm:ConfigViewModel">
+
+  <ScrollViewer Name="PagePrivacy" IsVisible="{Binding ShowPrivacy}">
+    <StackPanel Spacing="18">
+      <StackPanel Spacing="6">
+        <TextBlock Classes="header"
+                   Text="{Binding [Settings_GroupPrivacy], Source={x:Static loc:Localizer.Instance}}"/>
+        <Border Classes="group">
+          <StackPanel>
+            <Grid Classes="row" ColumnDefinitions="*,Auto">
+              <TextBlock Grid.Column="0" Classes="label"
+                         Text="{Binding [Settings_PostQuantum], Source={x:Static loc:Localizer.Instance}}"/>
+              <ToggleSwitch Grid.Column="1" IsChecked="{Binding PostQuantum}"
+                            AutomationProperties.Name="{Binding [Settings_PostQuantum], Source={x:Static loc:Localizer.Instance}}"/>
+            </Grid>
+            <Border Classes="separator"/>
+            <Grid Classes="row" ColumnDefinitions="*,Auto">
+              <TextBlock Grid.Column="0" Classes="label"
+                         Text="{Binding [Settings_Telemetry], Source={x:Static loc:Localizer.Instance}}"/>
+              <ToggleSwitch Grid.Column="1" IsChecked="{Binding Telemetry}"
+                            AutomationProperties.Name="{Binding [Settings_Telemetry], Source={x:Static loc:Localizer.Instance}}"/>
+            </Grid>
+            <Border Classes="separator"/>
+            <Grid Classes="row" ColumnDefinitions="*,Auto">
+              <TextBlock Grid.Column="0" Classes="label"
+                         Text="{Binding [Settings_CrashReporting], Source={x:Static loc:Localizer.Instance}}"/>
+              <ToggleSwitch Grid.Column="1" IsChecked="{Binding CrashReporting}"
+                            AutomationProperties.Name="{Binding [Settings_CrashReporting], Source={x:Static loc:Localizer.Instance}}"/>
+            </Grid>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+
+      <StackPanel Spacing="6">
+        <TextBlock Classes="header"
+                   Text="{Binding [Settings_GroupDiagnostics], Source={x:Static loc:Localizer.Instance}}"/>
+        <Border Classes="group">
+          <StackPanel>
+            <Grid Classes="row" ColumnDefinitions="*,Auto">
+              <TextBlock Grid.Column="0" Classes="label"
+                         Text="{Binding [Settings_DebugLogging], Source={x:Static loc:Localizer.Instance}}"/>
+              <ToggleSwitch Grid.Column="1" IsChecked="{Binding DebugLogging}"
+                            AutomationProperties.Name="{Binding [Settings_DebugLogging], Source={x:Static loc:Localizer.Instance}}"/>
+            </Grid>
+            <Border Classes="separator"/>
+            <Grid Classes="row" ColumnDefinitions="*,Auto">
+              <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
+                <TextBlock Classes="label"
+                           Text="{Binding [Settings_Logging], Source={x:Static loc:Localizer.Instance}}"/>
+                <TextBlock Classes="hint"
+                           Text="{Binding [Settings_LoggingHelp], Source={x:Static loc:Localizer.Instance}}"/>
+              </StackPanel>
+              <ToggleSwitch Grid.Column="1" IsChecked="{Binding LoggingEnabled}"
+                            AutomationProperties.Name="{Binding [Settings_Logging], Source={x:Static loc:Localizer.Instance}}"/>
+            </Grid>
+            <Border Classes="separator"/>
+            <Grid Classes="row" ColumnDefinitions="*,Auto">
+              <TextBlock Grid.Column="0" Classes="label"
+                         Text="{Binding [Settings_CliLogs], Source={x:Static loc:Localizer.Instance}}"/>
+              <Button Grid.Column="1" Command="{Binding ExportLogsCommand}" IsEnabled="{Binding !IsBusy}"
+                      Content="{Binding [Settings_ExportLogs], Source={x:Static loc:Localizer.Instance}}"/>
+            </Grid>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

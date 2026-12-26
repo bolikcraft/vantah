@@ -3,6 +3,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.LogicalTree;
 using Avalonia.VisualTree;
 using Vantah.App.Localization;
+using Vantah.App.Tests;
 using Vantah.App.Tests.Fakes;
 using Vantah.App.ViewModels;
 using Vantah.App.Views;
@@ -14,7 +15,7 @@ using Vantah.Core.Vpn;
 using Xunit;
 
 /// <summary>
-/// Карточки «TUN-интерфейс» и «Распознавание сайтов для исключений» в отрисованном окне.
+/// Страница «Туннель» в отрисованном окне.
 /// </summary>
 public class ConfigViewCliExtrasTests
 {
@@ -32,24 +33,15 @@ public class ConfigViewCliExtrasTests
             new AutostartService(Path.Combine(root, "autostart"), "vantah", "vantah"));
     }
 
-    private static Window Show(ConfigViewModel vm)
-    {
-        var window = new Window { Content = new ConfigView { DataContext = vm }, Width = 600, Height = 900 };
-        window.Show();
-        return window;
-    }
+    private static Window Show(ConfigViewModel vm) => ConfigViewRig.Show(vm);
 
     // Поле, к которому относится кнопка «Применить» с этим именем.
     private static TextBox FieldOf(Window window, string buttonName) =>
         window.GetVisualDescendants().OfType<Button>().Single(b => b.Name == buttonName)
             .FindLogicalAncestorOfType<Grid>()!.Children.OfType<TextBox>().Single();
 
-    // Подпись тумблера: у части тумблеров страницы это строка, у части — TextBlock с переносом.
-    private static string? ToggleLabel(ToggleSwitch toggle) =>
-        toggle.OnContent switch { TextBlock block => block.Text, { } other => other.ToString(), null => null };
-
     [AvaloniaFact]
-    public async Task Both_cards_are_rendered_with_their_controls()
+    public async Task Tunnel_page_renders_its_controls()
     {
         var svc = new FakeConfigService(new VpnConfig
         {
@@ -65,15 +57,13 @@ public class ConfigViewCliExtrasTests
         Assert.Equal("120", FieldOf(window, "ApplyPreresolveMaxQueriesButton").Text);
         Assert.Equal("tun9", FieldOf(window, "ApplyTunDeviceNameButton").Text);
 
-        var labels = window.GetVisualDescendants().OfType<ToggleSwitch>().Select(ToggleLabel).ToList();
         var loc = Localizer.Instance;
-        Assert.Contains(loc[LocKeys.Settings_ExclusionsTcpEarlyAck], labels);
-        Assert.Contains(loc[LocKeys.Settings_ExclusionsPreresolve], labels);
-        Assert.Contains(loc[LocKeys.Settings_TunUseExisting], labels);
+        Assert.NotNull(ConfigViewRig.Toggle(window, loc[LocKeys.Settings_ExclusionsTcpEarlyAck]));
+        Assert.NotNull(ConfigViewRig.Toggle(window, loc[LocKeys.Settings_ExclusionsPreresolve]));
+        Assert.NotNull(ConfigViewRig.Toggle(window, loc[LocKeys.Settings_TunUseExisting]));
 
         var headers = window.GetVisualDescendants().OfType<TextBlock>()
             .Where(t => t.Classes.Contains("header")).Select(t => t.Text).ToList();
-        Assert.Contains(loc[LocKeys.Settings_TunInterfaceSection], headers);
         Assert.Contains(loc[LocKeys.Settings_ExclusionsDetectionSection], headers);
     }
 }

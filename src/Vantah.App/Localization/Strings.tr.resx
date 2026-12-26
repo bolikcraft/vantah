@@ -366,9 +366,6 @@
   <data name="Settings_ConnectedWarning" xml:space="preserve">
     <value>VPN bağlı. Ayar değişikliklerinin etkili olması için yeniden bağlanmanız gerekebilir.</value>
   </data>
-  <data name="Settings_AppearanceSection" xml:space="preserve">
-    <value>Görünüm</value>
-  </data>
   <data name="Settings_WindowOpacity" xml:space="preserve">
     <value>Pencere opaklığı</value>
   </data>
@@ -400,7 +397,7 @@
     <value>DNS sunucusu</value>
   </data>
   <data name="Settings_DnsPlaceholder" xml:space="preserve">
-    <value>Boş — varsayılan AdGuard sunucuları</value>
+    <value>örn. 94.140.14.14</value>
   </data>
   <data name="Settings_Protocol" xml:space="preserve">
     <value>Protokol</value>
@@ -439,7 +436,7 @@
     <value>Giden ağ arayüzü</value>
   </data>
   <data name="Settings_InterfacePlaceholder" xml:space="preserve">
-    <value>örn. eth0 (boş — varsayılan)</value>
+    <value>örn. eth0</value>
   </data>
   <data name="Settings_ErrorInvalidPort" xml:space="preserve">
     <value>SOCKS portu 1 ile 65535 arasında bir sayı olmalı</value>
@@ -663,14 +660,11 @@
   <data name="Settings_ExclusionsScannablePortsPlaceholder" xml:space="preserve">
     <value>443,80,8080,8008,853</value>
   </data>
-  <data name="Settings_TunInterfaceSection" xml:space="preserve">
-    <value>TUN arayüzü</value>
-  </data>
   <data name="Settings_TunDeviceName" xml:space="preserve">
     <value>Arayüz adı</value>
   </data>
   <data name="Settings_TunDeviceNamePlaceholder" xml:space="preserve">
-    <value>örn. tun0 (boş — varsayılan)</value>
+    <value>örn. tun0</value>
   </data>
   <data name="Settings_TunUseExisting" xml:space="preserve">
     <value>Mevcut bir arayüz kullan</value>
@@ -686,5 +680,44 @@
   </data>
   <data name="Settings_ErrorInvalidTunName" xml:space="preserve">
     <value>Arayüz adı 1 ile 15 karakter olmalı: harf, rakam, nokta, tire veya alt çizgi</value>
+  </data>
+  <data name="Settings_CategoryGeneral" xml:space="preserve">
+    <value>Genel</value>
+  </data>
+  <data name="Settings_CategoryConnection" xml:space="preserve">
+    <value>Bağlantı</value>
+  </data>
+  <data name="Settings_CategoryTunnel" xml:space="preserve">
+    <value>Tünel</value>
+  </data>
+  <data name="Settings_CategoryStartup" xml:space="preserve">
+    <value>Başlangıç ve davranış</value>
+  </data>
+  <data name="Settings_CategoryPrivacy" xml:space="preserve">
+    <value>Gizlilik ve tanılama</value>
+  </data>
+  <data name="Settings_GroupUpdates" xml:space="preserve">
+    <value>Güncellemeler</value>
+  </data>
+  <data name="Settings_GroupPrivacy" xml:space="preserve">
+    <value>Gizlilik</value>
+  </data>
+  <data name="Settings_GroupDiagnostics" xml:space="preserve">
+    <value>Tanılama</value>
+  </data>
+  <data name="Settings_CliLogs" xml:space="preserve">
+    <value>adguardvpn-cli günlükleri</value>
+  </data>
+  <data name="Settings_ChannelHelp" xml:space="preserve">
+    <value>adguardvpn-cli güncelleme kanalı</value>
+  </data>
+  <data name="Settings_CheckAppUpdatesHelp" xml:space="preserve">
+    <value>Vantah uygulamasının kendi güncellemeleri</value>
+  </data>
+  <data name="Settings_EmptyIsDefaultHint" xml:space="preserve">
+    <value>Boş — varsayılan değer</value>
+  </data>
+  <data name="Settings_DnsEmptyHint" xml:space="preserve">
+    <value>Boş — AdGuard sunucuları</value>
   </data>
 </root>

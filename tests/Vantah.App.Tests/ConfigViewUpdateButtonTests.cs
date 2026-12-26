@@ -23,7 +23,8 @@ public class ConfigViewUpdateButtonTests
             updater: updater);
         await vm.UpdateCheckTask;
 
-        var window = new Window { Content = new ConfigView { DataContext = vm }, Width = 600, Height = 900 };
+        var window = new Window { Content = new ConfigView { DataContext = vm }, Width = MainWindow.SettingsWidth,
+            Height = MainWindow.SettingsHeight };
         window.Show();
 
         var button = window.GetVisualDescendants().OfType<Button>()

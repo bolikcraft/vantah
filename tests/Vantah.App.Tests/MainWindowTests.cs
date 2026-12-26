@@ -247,4 +247,19 @@ public class MainWindowTests
         Assert.Equal(atStartup + 1, afterFirst);
         Assert.Equal(atStartup + 2, config.Calls.Count(c => c == "get"));
     }
+
+    // Размеры — константы: по ним тесты экрана строят такое же окно, какое открывает меню.
+    [AvaloniaFact]
+    public void The_settings_window_has_the_default_and_minimum_size()
+    {
+        var window = Show();
+
+        Click(window, LocKeys.Menu_Settings);
+
+        var settings = Dialog<ConfigView>(window);
+        Assert.Equal(MainWindow.SettingsWidth, settings.Width);
+        Assert.Equal(MainWindow.SettingsHeight, settings.Height);
+        Assert.Equal(MainWindow.SettingsMinWidth, settings.MinWidth);
+        Assert.Equal(MainWindow.SettingsMinHeight, settings.MinHeight);
+    }
 }

@@ -16,18 +16,13 @@ using Xunit;
 namespace Vantah.App.Tests;
 
 /// <summary>
-/// Карточка «Запуск» в настройках рендерится headless. Зелёная сборка не доказывает, что
+/// Страница «Запуск» в настройках рендерится headless. Зелёная сборка не доказывает, что
 /// биндинги живые: IsEnabled на под-панели с радиокнопками и двусторонняя связь с
 /// AutoConnectStore/AutostartService могут молча отвалиться, а юнит-тест вьюмодели этого не поймает.
 /// </summary>
 public class ConfigViewStartupCardTests
 {
-    private static Window Show(ConfigViewModel vm)
-    {
-        var window = new Window { Content = new ConfigView { DataContext = vm }, Width = 600, Height = 900 };
-        window.Show();
-        return window;
-    }
+    private static Window Show(ConfigViewModel vm) => ConfigViewRig.Show(vm);
 
     // AutoConnectStore/AutostartService по умолчанию пишут в ~/.config/vantah — уводим на temp,
     // иначе прогон тестов затронул бы настоящие настройки автозапуска пользователя.
@@ -50,37 +45,34 @@ public class ConfigViewStartupCardTests
             .Where(r => r.GroupName == "AutoConnectTarget")
             .ToArray();
 
-    // Content — реальная строка из локализации (как и Content каждого CheckBox/RadioButton
-    // карточки), поэтому её можно использовать как надёжный опознавательный признак элемента,
-    // а не полагаться на порядок в разметке.
+    // Content — реальная строка из локализации (как у каждой радиокнопки страницы), поэтому
+    // её можно использовать как надёжный опознавательный признак элемента, а не полагаться
+    // на порядок в разметке.
     private static RadioButton LastRadio(Window window) =>
         TargetRadios(window).Single(r => Equals(r.Content, Localizer.Instance[LocKeys.Settings_AutoConnectLast]));
 
     private static RadioButton FastestRadio(Window window) =>
         TargetRadios(window).Single(r => Equals(r.Content, Localizer.Instance[LocKeys.Settings_AutoConnectFastest]));
 
-    // Переключатели опознаём по OnContent (в него привязана локализованная подпись настройки).
+    // Переключатель ищем по подписи его строки.
     private static ToggleSwitch AutoConnectSwitch(Window window) =>
-        window.GetVisualDescendants().OfType<ToggleSwitch>()
-            .Single(b => Equals(b.OnContent, Localizer.Instance[LocKeys.Settings_AutoConnect]));
+        ConfigViewRig.Toggle(window, Localizer.Instance[LocKeys.Settings_AutoConnect]);
 
     private static ToggleSwitch AutostartSwitch(Window window) =>
-        window.GetVisualDescendants().OfType<ToggleSwitch>()
-            .Single(b => Equals(b.OnContent, Localizer.Instance[LocKeys.Settings_Autostart]));
+        ConfigViewRig.Toggle(window, Localizer.Instance[LocKeys.Settings_Autostart]);
 
     private static ToggleSwitch MinimizedSwitch(Window window) =>
-        window.GetVisualDescendants().OfType<ToggleSwitch>()
-            .Single(b => Equals(b.OnContent, Localizer.Instance[LocKeys.Settings_StartMinimized]));
+        ConfigViewRig.Toggle(window, Localizer.Instance[LocKeys.Settings_StartMinimized]);
 
     [AvaloniaFact]
-    public void Startup_card_renders_both_radios_and_both_toggles()
+    public void Startup_page_renders_both_radios_and_both_toggles()
     {
         var (vm, _, _) = VmWithStartup();
         var window = Show(vm);
 
         Assert.Equal(2, TargetRadios(window).Length);
         // Опознание по локализованному Content уже доказывает, что «последняя»/«самая быстрая»
-        // — это именно те две радиокнопки, а не два произвольных RadioButton в группе.
+        // — это именно те две радиокнопки дочерней строки, а не два произвольных RadioButton.
         Assert.NotNull(LastRadio(window));
         Assert.NotNull(FastestRadio(window));
         Assert.NotNull(AutoConnectSwitch(window));

@@ -104,7 +104,8 @@ public class ConfigViewModelThreadingTests
     {
         var config = new VpnConfig { SocksPort = 4242 };
         var vm = MakeVm(config);
-        var window = new Window { Content = new ConfigView { DataContext = vm }, Width = 600, Height = 900 };
+        var window = new Window { Content = new ConfigView { DataContext = vm }, Width = MainWindow.SettingsWidth,
+            Height = MainWindow.SettingsHeight };
         window.Show();
 
         await vm.LoadTask;

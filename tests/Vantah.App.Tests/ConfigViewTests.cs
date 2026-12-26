@@ -3,6 +3,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.VisualTree;
 using CommunityToolkit.Mvvm.Input;
 using Vantah.App.Localization;
+using Vantah.App.Tests;
 using Vantah.App.Tests.Fakes;
 using Vantah.App.ViewModels;
 using Vantah.App.Views;
@@ -20,12 +21,7 @@ using Xunit;
 /// </summary>
 public class ConfigViewTests
 {
-    private static Window Show(ConfigViewModel vm)
-    {
-        var window = new Window { Content = new ConfigView { DataContext = vm }, Width = 600, Height = 900 };
-        window.Show();
-        return window;
-    }
+    private static Window Show(ConfigViewModel vm) => ConfigViewRig.Show(vm);
 
     // LanguageStore пишет в ~/.config/vantah/language — путь уводим в temp,
     // иначе прогон тестов перезаписал бы настоящий выбор языка пользователя.
@@ -96,6 +92,7 @@ public class ConfigViewTests
         var svc = new FakeConfigService(new VpnConfig { Mode = VpnMode.Tun });
         var vm = Vm(svc);
         var window = Show(vm);
+        vm.SelectedCategory = SettingsCategory.Connection;
 
         // Секцию SOCKS опознаём по полю пароля — оно есть только там.
         var password = () => window.GetVisualDescendants().OfType<TextBox>().Single(t => t.PasswordChar == '•');
@@ -213,6 +210,7 @@ public class ConfigViewTests
         var svc = new FakeConfigService();
         var vm = Vm(svc);
         var window = Show(vm);
+        vm.SelectedCategory = SettingsCategory.Connection;
 
         vm.DnsUpstream = "";
         await ClickAsync(window, "ApplyDnsButton");
@@ -227,6 +225,7 @@ public class ConfigViewTests
         var svc = new FakeConfigService();
         var vm = Vm(svc);
         var window = Show(vm);
+        vm.SelectedCategory = SettingsCategory.Connection;
 
         vm.DnsUpstream = "  94.140.14.14  ";
         await ClickAsync(window, "ApplyDnsButton");

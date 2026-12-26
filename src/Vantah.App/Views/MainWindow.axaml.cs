@@ -23,15 +23,25 @@ public partial class MainWindow : Window
     private void OnProcessesClick(object? sender, RoutedEventArgs e) =>
         Open("processes", LocKeys.Menu_Processes, vm => new ProcessesView { DataContext = vm.Processes });
 
-    // Настройки шире и выше прочих служебных окон: карточки секций раскладываются в две колонки,
-    // а это требует ~800px по ширине — при узком окне они схлопнулись бы в одну колонку со скроллом.
+    // Размер окна настроек. Ширина прежняя: при более узком окне колонка подписей сжимается,
+    // и подписи полей переносятся на три строки.
+    internal const double SettingsWidth = 820;
+    internal const double SettingsHeight = 680;
+
+    // Минимальная ширина держит колонку подписей, высота взята с запасом под одну группу.
+    internal const double SettingsMinWidth = 760;
+    internal const double SettingsMinHeight = 480;
+
+    // Слева навигация по категориям, справа одна выбранная. Строки выбранной категории
+    // должны помещаться в окне без прокрутки.
     private void OnSettingsClick(object? sender, RoutedEventArgs e)
     {
         // Окно закрывается прятанием и данные помнит с прошлого открытия, а конфиг CLI меняют и
         // снаружи приложения. Открытие — естественный момент перечитать его.
         _ = Vm?.Config.RefreshAsync();
         Open("settings", LocKeys.Menu_Settings, vm => new ConfigView { DataContext = vm.Config },
-             width: 820, height: 820);
+             width: SettingsWidth, height: SettingsHeight,
+             minWidth: SettingsMinWidth, minHeight: SettingsMinHeight);
     }
 
     // Экран аккаунта — одна карточка и кнопка обновления: высоким окном ему быть незачем.
@@ -58,7 +68,8 @@ public partial class MainWindow : Window
     /// позже и лениво (только при первом открытии окна), и читать DataContext оттуда нельзя.
     /// </summary>
     private void Open(string key, string titleKey, Func<MainWindowViewModel, Control> createContent,
-                     double width = 560, double height = 720)
+                     double width = 560, double height = 720,
+                     double minWidth = 0, double minHeight = 0)
     {
         if (Vm is not { } vm) return;
 
@@ -71,6 +82,8 @@ public partial class MainWindow : Window
                 () => createContent(vm),
                 this,
                 width,
-                height));
+                height,
+                minWidth,
+                minHeight));
     }
 }
