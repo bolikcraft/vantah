@@ -66,6 +66,9 @@ public class ConfigViewLayoutTests
             await vm.LoadTask;
             Dispatcher.UIThread.RunJobs();
 
+            // Без шапки замер льстит: на Wayland она отнимает высоту у содержимого.
+            Assert.True(ConfigViewRig.TitleBarHeight(window) > 0, "высота шапки не найдена в теме рамки");
+
             foreach (SettingsCategory category in Enum.GetValues<SettingsCategory>())
             {
                 vm.SelectedCategory = category;
@@ -126,9 +129,7 @@ public class ConfigViewLayoutTests
         foreach (var mode in new[] { VpnMode.Tun, VpnMode.Socks })
         {
             var vm = Vm(mode);
-            var window = new DialogWindow(() => "", new ConfigView { DataContext = vm },
-                MainWindow.SettingsMinWidth, MainWindow.SettingsMinHeight);
-            window.Show();
+            var window = ConfigViewRig.Create(vm, MainWindow.SettingsMinWidth, MainWindow.SettingsMinHeight);
             await vm.LoadTask;
 
             foreach (SettingsCategory category in Enum.GetValues<SettingsCategory>())

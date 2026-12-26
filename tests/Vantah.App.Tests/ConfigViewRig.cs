@@ -1,4 +1,7 @@
+using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Chrome;
+using Avalonia.Styling;
 using Avalonia.VisualTree;
 using Vantah.App.Tests.Fakes;
 using Vantah.App.ViewModels;
@@ -33,10 +36,7 @@ public static class ConfigViewRig
 
     public static Window Show(ConfigViewModel vm)
     {
-        var window = new DialogWindow(() => "", new ConfigView { DataContext = vm },
-            MainWindow.SettingsWidth, MainWindow.SettingsHeight,
-            MainWindow.SettingsMinWidth, MainWindow.SettingsMinHeight);
-        window.Show();
+        var window = Create(vm, MainWindow.SettingsWidth, MainWindow.SettingsHeight);
 
         // Скрытая страница не проходит раскладку, поэтому её шаблон не применяется.
         // Содержимое появляется в визуальном дереве, только когда страницу показали.
@@ -51,6 +51,26 @@ public static class ConfigViewRig
         window.UpdateLayout();
         return window;
     }
+
+    /// <summary>Открытое служебное окно заданного размера с экраном «Настроек».</summary>
+    public static Window Create(ConfigViewModel vm, double width, double height)
+    {
+        var window = new DialogWindow(() => "", new ConfigView { DataContext = vm }, width, height);
+        // На Wayland окно рисует шапку само, и она отнимает высоту у содержимого. В headless
+        // шапки нет, поэтому её высоту резервируем отступом: тесты мерят то же окно, что
+        // видит пользователь на Wayland. На X11 шапка системная, места там больше.
+        window.Padding = new Thickness(0, TitleBarHeight(window), 0, 0);
+        window.Show();
+        return window;
+    }
+
+    /// <summary>Высота шапки из темы рамки окна; 0, если тема не найдена.</summary>
+    internal static double TitleBarHeight(Window window) =>
+        window.TryFindResource("VantahWindowDecorations", out var theme) && theme is ControlTheme found
+            ? found.Setters.OfType<Setter>()
+                  .Where(s => s.Property == WindowDrawnDecorations.DefaultTitleBarHeightProperty)
+                  .Select(s => s.Value).OfType<double>().FirstOrDefault()
+            : 0;
 
     /// <summary>Страница категории — её ScrollViewer.</summary>
     public static ScrollViewer Page(Window window, SettingsCategory category) =>

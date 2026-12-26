@@ -24,9 +24,11 @@ public partial class MainWindow : Window
         Open("processes", LocKeys.Menu_Processes, vm => new ProcessesView { DataContext = vm.Processes });
 
     // Размер окна настроек. Ширина прежняя: при более узком окне колонка подписей сжимается,
-    // и подписи полей переносятся на три строки.
+    // и подписи полей переносятся на три строки. Высота подобрана по самой высокой странице
+    // («Подключение» в SOCKS на русском) с учётом шапки 36 px, которую окно рисует само на
+    // Wayland; проверяет No_page_scrolls_in_the_default_window.
     internal const double SettingsWidth = 820;
-    internal const double SettingsHeight = 680;
+    internal const double SettingsHeight = 720;
 
     // Минимальная ширина держит колонку подписей, высота взята с запасом под одну группу.
     internal const double SettingsMinWidth = 760;
