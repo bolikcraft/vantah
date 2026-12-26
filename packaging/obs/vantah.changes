@@ -1,4 +1,10 @@
 -------------------------------------------------------------------
+Sat Dec 26 00:00:00 UTC 2026 - bolikcraft <bolikcraft@gmail.com>
+
+- Update to 0.9.0: Settings has five categories, one setting per row, and a
+  smaller window.
+
+-------------------------------------------------------------------
 Thu Dec 24 00:00:00 UTC 2026 - bolikcraft <bolikcraft@gmail.com>
 
 - Update to 0.8.1: on Wayland, the window no longer stays squeezed after
