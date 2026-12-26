@@ -97,6 +97,27 @@
   <content_rating type="oars-1.1" />
 
   <releases>
+    <release version="0.9.0" date="2026-12-26">
+      <url type="details">https://github.com/bolikcraft/vantah/releases/tag/v0.9.0</url>
+      <description>
+        <p>New in this release:</p>
+        <ul>
+          <li>Settings has five categories on the left: General, Connection, Tunnel, Startup and behavior, Privacy and diagnostics. The selected category opens on the right.</li>
+          <li>Each setting is one row: the name on the left, the control on the right. Help text stands under the name in gray. The "?" circles and the pop-up tips are gone.</li>
+          <li>The Settings window is smaller: 820×720, and you can make it 760×480. Before, it was 820×820 without a minimum size.</li>
+        </ul>
+        <p>Fixed in this release:</p>
+        <ul>
+          <li>Settings has no empty gaps under short groups. Before, a row of cards was as tall as the tallest card in it.</li>
+          <li>Related settings stand together. Before, the cards were paired by height: the update channel stood between the protocol and the routing mode, and seven unrelated switches shared one card.</li>
+        </ul>
+        <p>Notes:</p>
+        <ul>
+          <li>The set of settings did not change, and each setting applies as before: switches and lists at once, fields by "Apply".</li>
+          <li>On English and Russian no category scrolls in the default window. On other languages a category can scroll.</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.8.1" date="2026-12-24">
       <url type="details">https://github.com/bolikcraft/vantah/releases/tag/v0.8.1</url>
       <description>
